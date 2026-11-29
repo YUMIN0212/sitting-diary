@@ -1,0 +1,166 @@
+/* =========================================================
+   집: 방 안 의자 → 과제 선택창
+   (style.css, panels.css 다음에 불러옴)
+   ========================================================= */
+
+/* ----- 방 안 흰 의자: 누끼 모양 그대로 호버 ----- */
+/* SVG 좌표 = 방 그림(myroom.png, 1671×941) 픽셀 좌표 */
+.room-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;              /* 의자 말고 다른 곳은 클릭 통과 */
+}
+
+.room-chair { cursor: pointer; }
+
+/* 마우스가 닿는 영역 = 누끼 테두리 모양 */
+.room-chair .hit {
+  fill: transparent;
+  pointer-events: fill;
+}
+
+/* 누끼 의자 그림: 평소엔 숨김 */
+.room-chair image {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s, filter 0.25s;
+}
+
+/* 호버: 누끼 그림이 나타나면서 테두리를 따라 노랗게 빛남 */
+.room-chair:hover image {
+  opacity: 1;
+  filter: brightness(1.06)
+          drop-shadow(0 0 4px rgba(255, 245, 170, 1))
+          drop-shadow(0 0 12px rgba(255, 225, 110, 0.85));
+}
+
+/* 의자 위 말풍선 */
+.room-tip {
+  position: absolute;
+  left: 68.8%;
+  top: 51%;
+  transform: translateX(-50%);
+  padding: 0.3em 0.8em;
+  background: #fff;
+  color: #333;
+  font-size: clamp(10px, 1.1cqw, 18px);
+  font-weight: bold;
+  white-space: nowrap;
+  border-radius: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+#home:has(.room-chair:hover) .room-tip { opacity: 1; }
+
+/* ----- 과제 선택창 (시안 2576×1451 기준 %) ----- */
+.tasks-title {
+  position: absolute;
+  top: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.3cqw;
+  font-weight: bold;
+  color: #222;
+  white-space: nowrap;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+}
+
+.task-box {
+  position: absolute;
+  left: 27.1%;
+  top: 19.85%;
+  width: 45.7%;
+  height: 60.3%;
+  padding: 1.75cqw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 1.3cqw 1.1cqw;
+}
+
+/* 폴더 1개 */
+.folder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  color: #111;
+  background: url("images/folder.svg") center / 100% 100% no-repeat;
+  transition: transform 0.25s, filter 0.25s;
+}
+
+/* 폴더 호버: 살짝 떠오르고 노랗게 빛남 (폴더 모양 그대로 빛남) */
+.folder:hover {
+  transform: translateY(-4%) scale(1.02);
+  filter: drop-shadow(0 0 8px rgba(255, 245, 170, 0.95))
+          drop-shadow(0 0 20px rgba(255, 220, 100, 0.7));
+}
+.folder:active { transform: translateY(-1%) scale(0.99); }
+
+/* 고른 폴더 표시 */
+.folder.selected {
+  filter: drop-shadow(0 0 6px rgba(255, 210, 60, 1))
+          drop-shadow(0 0 16px rgba(255, 200, 40, 0.9));
+}
+
+/* 폴더 안 글자 */
+.folder .tab {
+  position: absolute;
+  left: 8%;
+  top: 7%;
+  font-size: 1.25cqw;
+  font-weight: 500;
+}
+.folder .course {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 33%;
+  text-align: center;
+  font-size: 1.75cqw;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.folder .time {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 73%;
+  display: flex;
+  justify-content: center;
+  gap: 2.4cqw;
+  font-size: 0.95cqw;
+  font-weight: 300;
+  color: #444;
+}
+
+/* ----- 오른쪽 상자: 과제 난이도 (점 5개 + 단계 + 문구) ----- */
+.diff {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+}
+.diff .dots { display: flex; gap: 0.2cqw; }
+.diff .dots i {
+  width: 0.55cqw;
+  height: 0.55cqw;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);   /* 빈 점 */
+}
+.diff b {
+  font-size: 0.75cqw;
+  letter-spacing: 0.04em;
+}
+.diff-msg {
+  display: block;
+  margin-top: 0.15cqw;
+  opacity: 0.9;
+}

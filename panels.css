@@ -1,0 +1,166 @@
+/* =========================================================
+   자리 장면: 왼쪽 GIF 상자 · 오른쪽 정보 상자 · 유리 효과
+   (style.css 다음에 불러옴)
+   위치 %는 1677×938 시안 기준
+   ========================================================= */
+
+/* ===== 유리 효과 (시간 바 · 왼쪽 GIF 상자 · 오른쪽 정보 상자 공통) ===== */
+.glass {
+  background: rgba(40, 50, 75, 0.3);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 1.4cqw;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* ===== 왼쪽: GIF 상자 ===== */
+.gif-box {
+  position: absolute;
+  left: 12.6%;
+  top: 24.7%;
+  width: 15.2%;
+  height: 30.5%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+.gif-box img {
+  height: 88%;
+  width: auto;
+  object-fit: contain;               /* 비율 유지 (찌그러지지 않게) */
+}
+
+/* GIF 상자 → 가운데 그림 연결선 */
+.connector {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.connector polyline {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;  /* 화면 크기가 바뀌어도 선 굵기 유지 */
+}
+
+/* ===== 오른쪽: 정보 + 범례 상자 ===== */
+.info {
+  position: absolute;
+  left: 69.2%;
+  top: 10.4%;
+  width: 28.3%;
+  padding: 1.4cqw 1.4cqw 1.6cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 1cqw;
+  font-size: 0.62cqw;                 /* 상자 안 기본 글자 크기 */
+}
+
+.info-head {
+  padding-bottom: 0.9cqw;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+}
+.info-date {
+  font-size: 0.85cqw;
+  font-weight: bold;
+  margin-bottom: 0.6cqw;
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5cqw 1.4cqw;
+}
+.info-grid div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.8cqw;
+  line-height: 1.45;
+}
+.info-grid dt { font-weight: bold; }
+.info-grid dd { opacity: 0.95; }
+
+/* 범례 제목 */
+.legend h3 {
+  font-size: 0.78cqw;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.5cqw;
+  white-space: nowrap;
+}
+.legend h3 small {
+  font-size: 0.6cqw;
+  font-weight: normal;
+  margin-left: 0.3cqw;
+  opacity: 0.9;
+}
+.legs .legend h3 small {             /* 다리 칸은 설명이 길어서 다음 줄로 */
+  display: block;
+  margin: 0.2cqw 0 0;
+}
+
+/* 흰 카드 */
+.card {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.9cqw 1cqw 0.7cqw;
+  background:#fff;
+  border-radius: 0.8cqw;
+  color: #333;
+  text-shadow: none;
+  font-size: 0.55cqw;
+}
+
+/* 그림 + 글자 묶음
+   .set 의 너비 = 그림 너비 → 글자 칸이 그림 위치에 맞춰 나뉨 */
+.set { display: grid; width: fit-content; }
+.set img {
+  display: block;
+  width: auto;                       /* 높이만 정하고 너비는 원래 비율대로 */
+  object-fit: contain;
+}
+.set .labels { display: grid; }
+.set .labels span { text-align: center; white-space: nowrap; }
+.set .labels .b { font-weight: bold; }
+
+/* 가로로 나란한 그림 (머리 5칸, 엉덩이 3칸): 글자는 그림 아래 */
+.set.cols5 .labels,
+.set.cols3 .labels {
+  width: 0; min-width: 100%;         /* 글자가 그림보다 넓어지지 않게 */
+  margin-top: 0.4cqw;
+}
+.set.cols5 .labels { grid-template-columns: repeat(5, 1fr); }
+.set.cols3 .labels { grid-template-columns: repeat(3, 1fr); }
+.set.cols5 img { height: 3.4cqw; }
+.set.cols3 img { height: 3cqw; }
+
+/* 세로로 쌓인 그림 (다리 3줄): 글자는 그림 오른쪽 */
+.set.rows3 {
+  grid-template-columns: auto auto;
+  column-gap: 1cqw;
+}
+.set.rows3 img { height: 4.2cqw; }
+.set.rows3 .labels {
+  grid-template-rows: repeat(3, 1fr);
+  align-items: center;
+}
+.set.rows3 .labels span { text-align: left; }
+
+/* 의자 그림 */
+.chair-img { height: 4.6cqw; width: auto; object-fit: contain; }
+
+/* 카드 배치 (같은 줄 카드 높이 맞추기) */
+.legend-row {
+  display: grid;
+  gap: 1.2cqw;
+}
+.legend-row .legend { display: flex; flex-direction: column; }
+.legend-row .card   { flex: 1; }
+.legend-row.pain-chair { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.legend-row.legs       { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
