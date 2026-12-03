@@ -142,10 +142,10 @@
 
 /* ---------- 하단 아이콘 버튼 ---------- */
 #seat.classroom .dock-btn {
-  background: linear-gradient(180deg, #eceef7, #dcdfec);
+  background: linear-gradient(180deg, rgba(170, 180, 199, 0.95), rgba(152, 163, 186, 0.95));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: var(--cv-stroke) solid #fff;
+  border: var(--cv-stroke) solid var(--cv-line);
   box-shadow: var(--cv-shadow);
 }
 
