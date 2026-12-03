@@ -34,20 +34,7 @@
   object-fit: contain;               /* 비율 유지 (찌그러지지 않게) */
 }
 
-/* GIF 상자 → 가운데 그림 연결선 */
-.connector {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.connector polyline {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.9);
-  stroke-width: 1.2;
-  vector-effect: non-scaling-stroke;  /* 화면 크기가 바뀌어도 선 굵기 유지 */
-}
+
 
 /* ===== 오른쪽: 정보 + 범례 상자 ===== */
 .info {

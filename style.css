@@ -65,7 +65,7 @@ img{
 
 /* ===== 시작화면 레이어 위치 (일러스트 PDF 좌표를 %로 바꾼 값) ===== */
 .house  { left: 5.18%;  top: 18.44%; width: 21.27%; }
-.school { left: 65.90%; top: 17.72%; width: 32.60%; }
+.school { left: 65.90%; top: 19%; width: 32.60%; }
 .man    { left: 42.11%; top: 37.05%; width: 15.78%; }
 
 .building,
@@ -99,34 +99,46 @@ img{
 }
 
 /* ===== 다음 장면 글자 / 돌아가기 버튼 ===== */
+/* 돌아가기 버튼 4개 공통: 시안 왼쪽 위 버튼 */
 .back {
   position: absolute;
-  left: 3%;
-  bottom: 5%;
-  padding: 0.6em 1.4em;
+  left: 3.5%;
+  top: 4.5%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75em 1.4em;
+  line-height: 1;
   background: #fff;
   color: #333;
   text-decoration: none;
-  font-weight: bold;
-  font-size: clamp(12px, 1.5vw, 22px);
-  border-radius: 30px;
-  box-shadow: 0 4px 0 #999;
-    z-index: 5;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 700;
+  font-size: clamp(12px, 1.4vw, 22px);
+  border-radius: 999px;
+  box-shadow: 0 0.25cqw 0 #999;     /* 아래로 딱 떨어지는 회색 그림자 */
+  z-index: 5;
+  transition: transform 0.1s, box-shadow 0.1s;
 }
-.back:hover { background: #ffe14d; }
+.back:hover { background: #f4f4f4; }
+.back:active {                       /* 누르면 그림자만큼 쑥 내려감 */
+  transform: translateY(0.25cqw);
+  box-shadow: 0 0 0 #999;
+}
 
 /* =========================================================
-   강의실: 흰 의자 4개 (강의실 그림 1672×941 기준 좌표를 %로)
+   강의실: 흰 의자 4개 (새 강의실 그림 1671×941 기준 좌표를 %로)
    ========================================================= */
-.chair {
+ .chair {
   position: absolute;
-  border-radius: 35% 35% 20% 20%;
-  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-.chair1 { left: 7.95%;  top: 44.10%; width: 4.55%; height: 4.04%; }
-.chair2 { left: 38.76%; top: 43.68%; width: 3.83%; height: 3.61%; }
-.chair3 { left: 49.52%; top: 48.25%; width: 4.19%; height: 4.25%; }
-.chair4 { left: 33.19%; top: 56.43%; width: 6.22%; height: 7.23%; }
+/* 새 강의실 그림(1671×941)에서 흰 의자 테두리선 끝까지 정확히 */
+.chair1 { left: 8.08%;  top: 44.10%; width: 4.43%; height: 4.04%; border-radius: 36% 36% 14% 14%; }
+.chair2 { left: 38.78%; top: 43.89%; width: 3.53%; height: 3.29%; border-radius: 34% 34% 14% 14%; }
+.chair3 { left: 49.61%; top: 48.35%; width: 3.95%; height: 3.93%; border-radius: 40% 40% 22% 22%; }
+.chair4 { left: 33.27%; top: 56.54%; width: 5.98%; height: 7%; border-radius: 34% 34% 22% 22%; }
 
 /* 마우스를 올리면 의자가 노랗게 빛남 */
 .chair:hover {
@@ -156,11 +168,6 @@ img{
   transition: opacity 0.2s;
 }
 .chair:hover::after { opacity: 1; }
-
-/* =========================================================
-   자리 장면: 자세 그림 + 시간 조절 바
-   ========================================================= */
-#seat .back { top: 4%; bottom: auto; }   /* 시간 바와 안 겹치게 위쪽으로 */
 
 .seat-bg {
   filter: blur(8px) brightness(1.05);

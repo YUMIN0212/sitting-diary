@@ -1,0 +1,159 @@
+/* =========================================================
+   강의실 전용: 2D 벡터 스타일 (시안 이미지 기준)
+   - 흐림(유리) 효과 없이 납작한 단색 면 + 또렷한 흰 윤곽선
+   - 그림자는 아주 옅게, 살짝 떠 보일 정도만
+   - #school 장면, 그리고 강의실 자리를 골랐을 때의 #seat.classroom 에만 적용
+   (모든 css 중 맨 마지막에 불러옴)
+   ========================================================= */
+
+:root {
+  --cv-bar:    #9eabc2;                      /* 하단 바 면 */
+  --cv-gif:    #8eaaca;                      /* 왼쪽 GIF 상자 면 */
+  --cv-info:   #96a7bf;                      /* 오른쪽 보고서 상자 면 */
+  --cv-dock:   #d9deeb;                      /* 하단 아이콘 버튼 면 */
+  --cv-paper:  #f4f5fb;                      /* 흰 버튼·이름표 면 */
+  --cv-text:   #2b3145;                      /* 흰 면 위 글자 */
+  --cv-line:   rgba(255, 255, 255, 0.85);    /* 흰 윤곽선 */
+  --cv-stroke: 0.13cqw;                      /* 윤곽선 굵기 */
+  --cv-shadow: 0 0.25cqw 0.7cqw rgba(60, 70, 100, 0.22);   /* 아주 옅은 그림자 */
+}
+
+/* =========================================================
+   강의실 의자 고르는 화면 (#school)
+   ========================================================= */
+
+/* 돌아가기 버튼: 흰 면 + 검은 윤곽선 + 또렷한 그림자 */
+
+#school .chair::after {
+  background: #fff;
+  color: #1a1a1a;
+  border: 0.1cqw solid #1a1a1a;
+  box-shadow: none;
+}
+
+/* =========================================================
+   자리를 고른 뒤 화면 (#seat.classroom)
+   ========================================================= */
+
+/* ---------- 위쪽 자리 이름표 ---------- */
+#seat.classroom .seat-label {
+  background: #e6eaf5;
+  color: var(--cv-text);
+  border: var(--cv-stroke) solid #fff;
+  box-shadow: var(--cv-shadow);
+   padding: 0.3em 1.2em;
+   display: inline-flex;
+    white-space: nowrap;
+}
+
+/* ---------- 생각 말풍선 ---------- */
+#seat.classroom .thought {
+  background: #fff;
+  border: 0;
+  border-radius: 1.2cqw;
+  box-shadow: var(--cv-shadow);
+  color: var(--cv-text);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 500;
+  font-size: 1.2cqw;
+  max-width: 15cqw;
+}
+#seat.classroom .thought::before,
+#seat.classroom .thought::after {
+  background: #fff;
+  box-shadow: var(--cv-shadow);
+}
+
+/* 교수님 말풍선 */
+#seat.classroom .prof-say {
+  background: #4c5b7a;
+  border: var(--cv-stroke) solid var(--cv-line);
+  box-shadow: var(--cv-shadow);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 500;
+  font-size: 1.1cqw;
+}
+#seat.classroom .prof-say::after { border-left-color: #4c5b7a; }
+#seat.classroom .prof-name       { color: #e6eaf5; }
+
+/* ---------- 왼쪽 GIF 상자 · 오른쪽 보고서 상자 ---------- */
+
+#seat.classroom .info    { background: linear-gradient(180deg, rgba(158, 177, 201, 0.94), rgba(145, 164, 190, 0.94)); }
+#seat.classroom .gif-box { background: linear-gradient(180deg, rgba(170, 180, 199, 0.95), rgba(152, 163, 186, 0.95)); }
+#seat.classroom .info    { background: linear-gradient(180deg, rgba(170, 180, 199, 0.95), rgba(152, 163, 186, 0.95)); }
+#seat.classroom .info-head { border-bottom: var(--cv-stroke) solid var(--cv-line); }
+#seat.classroom .card {
+  background: #fff;
+  border: 0;
+}
+
+/* ---------- 하단 시간 바 ---------- */
+#seat.classroom .timebar {
+  background: linear-gradient(180deg, rgba(170, 180, 199, 0.95), rgba(152, 163, 186, 0.95));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: var(--cv-stroke) solid var(--cv-line);
+  box-shadow: var(--cv-shadow);
+  text-shadow: 0 1px 2px rgba(40, 50, 80, 0.25);
+}
+
+
+/* 시계: 세로 구분선 없음 */
+#seat.classroom .clock {
+  padding-right: 0;
+  border-right: none;
+}
+
+/* PRESET 버튼: 면 없이 흰 윤곽선만 */
+#seat.classroom .preset-btn {
+  background: linear-gradient(transparent);
+  border: var(--cv-stroke) solid var(--cv-line);
+  border-radius: 1cqw;
+}
+#seat.classroom .preset-btn:hover { background: rgba(255, 255, 255, 0.15); }
+
+/* PRESET 화살표를 ^ 대신 △ 로 */
+#seat.classroom .preset-btn .arrow { font-size: 0; }
+#seat.classroom .preset-btn .arrow::after {
+  content: '△';
+  font-size: 1cqw;
+}
+
+/* PRESET 목록 */
+#seat.classroom .preset-list {
+  background: #fff;
+  border: var(--cv-stroke) solid var(--cv-line);
+  box-shadow: var(--cv-shadow);
+}
+#seat.classroom .preset-list button { color: var(--cv-text); }
+#seat.classroom .preset-list button.active { background: var(--cv-bar); color: #fff; }
+
+/* 시간 막대 손잡이 */
+#seat.classroom #timeSlider::-webkit-slider-thumb {
+  background: #fff;
+  border: 0.15cqw solid #e3e7f1;
+  box-shadow: 0 0.15cqw 0.4cqw rgba(60, 70, 100, 0.3);
+}
+#seat.classroom #timeSlider::-moz-range-thumb {
+  background: #fff;
+  border: 0.15cqw solid #e3e7f1;
+  box-shadow: 0 0.15cqw 0.4cqw rgba(60, 70, 100, 0.3);
+}
+
+/* ---------- 하단 아이콘 버튼 ---------- */
+#seat.classroom .dock-btn {
+  background: linear-gradient(180deg, #eceef7, #dcdfec);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: var(--cv-stroke) solid #fff;
+  box-shadow: var(--cv-shadow);
+}
+
+#seat.classroom .dock-btn svg {
+  stroke: #fff;
+  filter: drop-shadow(0 0 0.06cqw rgba(60, 70, 100, 0.8));
+}
+#seat.classroom .dock-btn:hover  { background: #e6e9f3; }
+#seat.classroom .dock-btn.active { background: #fff; }
+#seat.classroom .dock-btn.active svg { stroke: var(--cv-bar); filter: none; }
+#seat.classroom .dock-btn.active .solid { fill: var(--cv-bar); }

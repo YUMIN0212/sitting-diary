@@ -1,0 +1,103 @@
+/* =========================================================
+   자리 장면: 시간에 따라 바뀌는 생각 말풍선
+   가운데 캐릭터 머리 왼쪽 / 오른쪽에 번갈아 뜸
+   ========================================================= */
+
+.thought {
+  position: absolute;
+  top: 13%;
+  max-width: 18cqw;                  /* 오른쪽 보고서 상자와 안 겹치게 */
+  padding: 0.9cqw 1cqw;
+  background: #fff;
+  color: #222;
+  border-radius: 1.4cqw;
+  box-shadow: 0 0.3cqw 1cqw rgba(0, 0, 0, 0.15);
+  font-family: 'DungGeunMo', sans-serif;
+  font-size: 1.05cqw;
+  line-height: 1.5;
+  word-break: keep-all;              /* 한글 단어 중간에서 줄바꿈 안 되게 */
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+}
+
+/* 머리 왼쪽 / 오른쪽 */
+.thought.left  { right: 58%; }
+.thought.right { left: 58%; }
+
+/* 머리 쪽으로 이어지는 작은 동그라미 2개 (생각 꼬리) */
+.thought::before,
+.thought::after {
+  content: '';
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0.2cqw 0.5cqw rgba(0, 0, 0, 0.12);
+}
+.thought::before { width: 0.9cqw; height: 0.9cqw; bottom: -1.1cqw; }
+.thought::after  { width: 0.5cqw; height: 0.5cqw; bottom: -2cqw; }
+
+.thought.left::before  { right: 0.6cqw; }
+.thought.left::after   { right: -0.4cqw; }
+.thought.right::before { left: 0.6cqw; }
+.thought.right::after  { left: -0.4cqw; }
+
+/* 새 생각이 뜰 때 몽글 하고 나타남 */
+.thought.show {
+  animation: thoughtPop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) forwards;
+}
+.thought.left.show  { transform-origin: right bottom; }
+.thought.right.show { transform-origin: left bottom; }
+
+@keyframes thoughtPop {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ----- 교수님 말풍선 (오른쪽, 화면 밖 교탁 쪽을 가리킴) ----- */
+.prof-say {
+  position: absolute;
+  left: 65%;
+  top: 50%;
+  max-width: 15cqw;
+  padding: 0.8cqw 1cqw;
+  background: #1f3550;
+  color: #fff;
+  border-radius: 1cqw;
+  box-shadow: 0 0.3cqw 1cqw rgba(0, 0, 0, 0.2);
+  font-family: 'DungGeunMo', sans-serif;
+  font-size: 1.05cqw;
+  line-height: 1.5;
+  word-break: keep-all;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+}
+
+/* 이름표 */
+.prof-name {
+  display: block;
+  margin-bottom: 0.3cqw;
+  font-size: 0.8cqw;
+  color: #f5d63a;
+}
+
+/* 오른쪽 꼬리 (교수님이 계신 쪽) */
+.prof-say::after {
+  content: '';
+  position: absolute;
+  right: -0.9cqw;
+  top: 1.2cqw;
+  border: 0.5cqw solid transparent;
+  border-left: 0.9cqw solid #1f3550;
+  border-right: 0;
+}
+
+/* 오른쪽에서 스윽 들어옴 */
+.prof-say.show {
+  animation: profIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+@keyframes profIn {
+  from { opacity: 0; transform: translateX(1.5cqw); }
+  to   { opacity: 1; transform: none; }
+}
