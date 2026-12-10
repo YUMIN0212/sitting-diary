@@ -1,0 +1,392 @@
+/* =========================================================
+   미션 팝업: 바닥에서 주운 다이어리의 첫 장을 펼친 느낌
+   ========================================================= */
+.mission {
+  --m-ink:   #2a2f4a;                  /* 글자 · 테두리 · 버튼 · 숫자 알약 남색 */
+  --m-ink-d: #141829;                  /* 버튼 아래 그림자 (짙은 남색) */
+  --m-ink-h: #ffe600;                  /* 버튼에 마우스 올렸을 때 샛노랑 */
+  --m-sub:   #5b6079;                  /* 설명 글자 */
+  --m-mute:  #9a9fb5;                  /* 작은 안내 글자 */
+  --m-paper: #f6f4ef;                  /* 팝업 바탕 (아이보리) */
+  --m-board: #f1f2f7;                  /* 조각 상자 안쪽 */
+  --m-line:  #c7cbdb;                  /* 점선 · 빈 칸 테두리 */
+  --m-q:     #a3a9c2;                  /* 빈 칸 물음표 */
+  --m-tag:   #ffd75e;                  /* 시작 버튼 노랑 */
+  --m-gold:  #ffb81f;                  /* 반짝이 별 */
+  --m-red:   #ff6b5b;                  /* 모은 조각 ✓ 도장 */
+  --m-sky:   #2d9ff8;                  /* 키보드로 버튼 고를 때 테두리 */
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 45, 80, 0.4);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s, visibility 0.35s;
+  font-family: 'Noto Sans KR', sans-serif;
+  color: var(--m-ink);
+}
+.mission.open { opacity: 1; visibility: visible; }
+
+/* 팝업창: 아이보리 판 + 남색 테두리 (두께 없이 납작하게) */
+.ms-frame {
+  position: relative;
+  width: 44cqw;
+  padding: 1.6cqw 3cqw 2.4cqw;
+  border: 0.2cqw solid var(--m-ink);
+  background: var(--m-paper);
+  border-radius: 1.6cqw;
+  box-shadow: 0 1.4cqw 3cqw rgba(10, 40, 90, 0.35);
+  text-align: center;
+  transform: translateY(1.5cqw) scale(0.9);
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.2, 1.2, 0.4, 1), opacity 0.25s;
+}
+.mission.open .ms-frame { transform: none; opacity: 1; }
+
+/* 이름칸: 팝업 안쪽 맨 위, 남색 바탕 + 흰 글자 */
+.ms-label {
+  display: inline-block;
+  margin-bottom: 1.1cqw;
+  padding: 0.45cqw 1.6cqw;
+  border-radius: 99px;
+  background: var(--m-ink);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.95cqw;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* 제목 */
+.ms-frame h2 {
+  display: flex;                     /* 양쪽 별 + 제목을 한가운데로 */
+  justify-content: center;
+  align-items: center;
+  gap: 0.7cqw;
+  font-size: 2.3cqw;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.ms-spark {                          /* 제목 양옆 반짝이 */
+  display: inline-block;
+  color: var(--m-gold);
+  font-size: 1.6cqw;
+  line-height: 1;
+  animation: msTwinkle 1.8s ease-in-out infinite;
+}
+.ms-spark:last-child { animation-delay: 0.9s; }   /* 양쪽이 번갈아 반짝 */
+@keyframes msTwinkle { 50% { transform: scale(0.7) rotate(25deg); opacity: 0.6; } }
+
+.ms-desc {
+  margin-top: 1cqw;
+  font-size: 1cqw;
+  line-height: 1.75;
+  color: var(--m-sub);
+}
+.ms-desc b { color: var(--m-ink); }
+
+/* 일기 조각 모으는 칸 */
+.ms-board {
+  margin-top: 1.6cqw;
+  padding: 1.1cqw 1.4cqw;
+  border: 0.13cqw dashed var(--m-line);
+  border-radius: 1cqw;
+  background: var(--m-board);
+}
+.ms-row {
+  display: grid;
+  grid-template-columns: 7.6cqw auto 7.6cqw;   /* 양쪽 칸 너비를 같게 → 칸이 정가운데 */
+  gap: 1.8cqw;
+  justify-content: center;
+  align-items: center;
+}
+.ms-row + .ms-row { margin-top: 0.8cqw; }
+.ms-place {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  font-size: 0.95cqw;
+  font-weight: 700;
+  text-align: left;
+}
+.ms-place svg {
+  width: 1.4cqw;
+  height: 1.4cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ms-place small { display: block; font-size: 0.72cqw; font-weight: 500; color: var(--m-mute); }
+
+.ms-slots { display: flex; gap: 0.6cqw; }
+.ms-slot {
+  position: relative;
+  width: 2.6cqw;
+  height: 3cqw;
+  border: 0.13cqw dashed var(--m-line);
+  border-radius: 0.3cqw;
+  background: #fff;
+  color: var(--m-q);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 1.3cqw;
+  line-height: 2.75cqw;
+  text-align: center;
+}
+.ms-slot::before {                   /* 똑바로 선 물음표 */
+  content: '?';
+  display: block;
+  font-style: normal;
+  transform: none;
+}
+.ms-slot.got {                       /* 모은 조각: 일기 한 장 + 빨간 도장 */
+  border: 0;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 0.5cqw, rgba(45, 159, 248, 0.18) 0.5cqw 0.58cqw) 0 0.7cqw / 100% 70% no-repeat,
+    #fff;
+  box-shadow: 0 0.15cqw 0.35cqw rgba(38, 80, 140, 0.22);
+  transform: rotate(var(--tilt, -3deg));
+}
+.ms-slot.got::before {
+  content: '✓';
+  position: absolute;
+  inset: auto -0.5cqw -0.5cqw auto;
+  width: 1.5cqw;
+  height: 1.5cqw;
+  border-radius: 50%;
+  background: var(--m-red);
+  color: #fff;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.85cqw;
+  font-weight: 800;
+  line-height: 1.5cqw;
+}
+.ms-slot.got:nth-child(even) { --tilt: 3deg; }
+
+.ms-count {                         /* 오른쪽 숫자: 흰 바탕 + 남색 테두리 알약 */
+  justify-self: end;
+  min-width: 5.6cqw;
+  padding: 0.45cqw 0;
+  border: 0.13cqw solid var(--m-ink);
+  border-radius: 99px;
+  background: #fff;
+  text-align: center;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 700;
+  font-size: 1.05cqw;
+  line-height: 1.2;
+  color: var(--m-ink);
+}
+
+.ms-tip {
+  margin-top: 1cqw;
+  font-size: 0.82cqw;
+  color: var(--m-mute);
+}
+
+/* 시작 버튼: 노란 바탕 + 남색 글자, 짙은 남색 그림자 */
+.ms-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  margin-top: 1.6cqw;
+  padding: 0.75em 1.6em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--m-tag);
+  color: var(--m-ink);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: clamp(12px, 1.4vw, 22px);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0.35cqw 0 var(--m-ink-d);   /* 아래로 딱 떨어지는 짙은 남색 그림자 */
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.ms-start::after { content: '→'; }
+.ms-start:hover { background: var(--m-ink-h); }          /* 마우스 올리면 샛노랗게 */
+.ms-start:active {                                       /* 누르면 그림자만큼 쑥 */
+  transform: translateY(0.35cqw);
+  box-shadow: 0 0 0 var(--m-ink-d);
+}
+.ms-start:focus-visible { outline: 0.2cqw solid var(--m-sky); outline-offset: 0.25cqw; }
+
+/* =========================================================
+   오른쪽 위 미션 아이콘: 왼쪽 위 '돌아가기' 버튼과 같은 모양
+   (흰 동그라미 + 아래로 떨어지는 회색 그림자, 같은 높이 · 같은 여백)
+   ========================================================= */
+.ms-btn {
+  position: absolute;
+  right: 3.5%;                       /* 돌아가기 버튼(left: 3.5%)과 좌우 대칭 */
+  top: 4.5%;
+  z-index: 40;
+  display: none;
+  place-items: center;
+  width: 2.5em;                      /* 돌아가기 버튼과 같은 높이 */
+  height: 2.5em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  font-size: clamp(12px, 1.4vw, 22px);
+  box-shadow: 0 0.3cqw 0 #999;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.ms-btn.show { display: grid; }
+.ms-btn svg {
+  width: 56%;
+  height: 56%;
+  fill: none;
+  stroke: #333;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ms-btn:hover  { background: #ffe600; }
+.ms-btn:active { transform: translateY(0.25cqw); box-shadow: 0 0 0 #999; }
+.ms-badge {
+  position: absolute;
+  right: -0.6cqw;
+  bottom: -0.5cqw;
+  min-width: 2.2cqw;
+  padding: 0.12cqw 0.4cqw;
+  border: 0.12cqw solid #fff;
+  border-radius: 99px;
+  background: #2a2f4a;
+  color: #fff;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.68cqw;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.ms-btn.complete .ms-badge { background: #ff9f1c; }
+.ms-btn.bump { animation: msBump 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes msBump {
+  35% { transform: scale(1.18) rotate(-6deg); }
+}
+
+/* 작은 책에서 팝업이 빠져나올 때는 기본 등장 움직임 끄기 (genie 애니메이션이 대신함) */
+.mission.genie .ms-frame { transition: none; transform: none; opacity: 1; }
+.mission.closing { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background 0.4s, backdrop-filter 0.4s; }
+
+/* 책에서 팝업이 나올 때: 팝업은 위쪽, 펼친 작은 책은 아래쪽에 또렷하게 함께 보임 */
+.mission.genie { place-items: start center; padding-top: 5.2cqw; }
+.mission.genie .ms-frame { scale: 0.8; transform-origin: 50% 0; }   /* 팝업을 전체적으로 줄여 가운데 느낌 */
+#dropDiary.opened { z-index: 121; }          /* 어두운 배경 위로 */
+
+/* =========================================================
+   바닥의 작은 책: 펼쳐지는 연속 그림 (images/diary_open.webp, 16장)
+   그림 둘레에 그림자 자리를 남겨 두어서 원래 다이어리보다 조금 크게 깔림
+   ========================================================= */
+.mb-anim {
+  position: absolute;
+  inset: -7.45% -6.63%;
+  background: url('images/diary_open.webp') 0 0 / 1600% 100% no-repeat;
+  pointer-events: none;
+}
+#dropDiary.opened .dd-body {           /* 펼칠 땐 기울기 · 반짝임 · 색 번짐 끄기 */
+  transform: none;
+  animation: none;
+  filter: none;
+}
+#dropDiary.opened .dd-shadow { opacity: 0; }   /* 그림자는 그림에 들어 있음 */
+
+/* 반짝이 별: 덮인 책일 땐 원래 자리, 펼치면 양옆 바깥으로 */
+.mb-star {
+  position: absolute;
+  z-index: 2;
+  color: #ffe27a;
+  font-style: normal;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  transition: left 1.2s cubic-bezier(0.3, 0, 0.2, 1), top 1.2s cubic-bezier(0.3, 0, 0.2, 1);
+  animation: mbTwinkle 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.mb-star.s1 { left: 89.6%; top: 25%; font-size: 1.9cqw; }        /* 원래 그림의 오른쪽 위 별 */
+.mb-star.s2 { left: 8.1%;  top: 70%; font-size: 1.2cqw; animation-delay: 0.8s; }   /* 왼쪽 아래 별 */
+.dd-body.spread .mb-star.s1 { left: 106%; top: 22%; }
+.dd-body.spread .mb-star.s2 { left: -12%; top: 74%; }
+@keyframes mbTwinkle { 50% { scale: 0.7; rotate: 20deg; opacity: 0.7; } }
+
+/* 맥북 창처럼 빠져나올 땐 어두운 배경만 따로 천천히 깔리고, 팝업은 바로 보이게 */
+.mission.genie { transition: none; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mission.genie::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(20, 45, 80, 0.4);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  animation: msDim 0.45s ease both;
+}
+.mission.genie.closing::before { animation: msUndim 0.45s ease both; }
+@keyframes msDim   { from { opacity: 0; } }
+@keyframes msUndim { to   { opacity: 0; } }
+
+/* =========================================================
+   미션 팝업: 핵심만 (제목 · 목표 8장 · 집 0/4 · 학교 0/4 · 얻는 방법 · 버튼)
+   ========================================================= */
+.ms-frame { width: 34cqw; }
+.ms-desc { margin-top: 0.6cqw; font-size: 1.1cqw; }
+.ms-goals {                            /* 집 0/4 · 학교 0/4 두 칸 */
+  display: flex;
+  justify-content: center;
+  gap: 1cqw;
+  margin-top: 1.3cqw;
+}
+.ms-goal {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  padding: 0.55cqw 1.1cqw;
+  border: 0.13cqw solid var(--m-line);
+  border-radius: 99px;
+  background: #fff;
+  font-size: 1cqw;
+  font-weight: 700;
+}
+.ms-goal svg {
+  width: 1.3cqw;
+  height: 1.3cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ms-goal b { margin-left: 0.3cqw; color: #d98a00; }
+.ms-tip { margin-top: 1.1cqw; font-size: 0.85cqw; color: var(--m-sub); }
+.ms-tip b { color: var(--m-ink); }
+.ms-start { margin-top: 1.3cqw; }
+
+/* =========================================================
+   책에서 쏘는 빛줄기 (프로젝터 빔)
+   ========================================================= */
+.ms-beam {
+  position: absolute;
+  z-index: 0;
+  transform-origin: 50% 100%;            /* 책 쪽에서 위로 뻗어 나감 */
+  background: linear-gradient(to top,
+    rgba(255, 236, 150, 0.8) 0%,
+    rgba(255, 244, 200, 0.42) 40%,
+    rgba(255, 250, 230, 0.25) 100%);
+  filter: blur(0.25cqw);
+  pointer-events: none;
+}
+.ms-beam.glow { animation: msBeamGlow 2.4s ease-in-out infinite; }
+@keyframes msBeamGlow { 50% { opacity: 0.6; } }
+.mission.genie .ms-frame { position: relative; z-index: 1; }

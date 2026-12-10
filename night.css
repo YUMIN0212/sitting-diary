@@ -1,42 +1,23 @@
 /* =========================================================
    집(방 안): 시간이 흐를수록 방이 점점 어두워짐
-   배경 위, 캐릭터·상자 아래에 깔리는 층 2개
+   배경 위, 캐릭터·상자 아래에 깔리는 층 2개 (강의실도 분위기 색에 사용)
    ========================================================= */
-
-/* 어둠 층: 노을빛(주황) → 밤(남색)으로 색이 바뀌며 짙어짐 */
-.night-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: multiply;          /* 배경을 그 색으로 물들이며 어둡게 */
-  opacity: 0;
-  transition: opacity 0.25s, background-color 0.25s;
-}
-
-/* 불빛 층: 어두워질수록 책상 스탠드·모니터 빛이 켜짐 */
+.night-layer,
 .lamp-glow {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  mix-blend-mode: screen;            /* 빛처럼 밝게 더해짐 */
   opacity: 0;
-  transition: opacity 0.25s;
-  background:
-    /* 책상 스탠드 (따뜻한 빛) */
-    radial-gradient(circle at 72% 50%, rgba(255, 196, 110, 0.75) 0%, rgba(255, 170, 80, 0.25) 9%, transparent 22%),
-    /* 모니터 (푸르스름한 빛) */
-    radial-gradient(ellipse 9% 12% at 80% 55%, rgba(150, 190, 255, 0.45) 0%, transparent 100%);
+  transition: opacity 0.25s, background-color 0.25s;
 }
-/* 창문 햇빛 층 (강의실) */
-.sun-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  opacity: 0;
-  transition: opacity 0.25s;
-  filter: blur(10px);                /* 햇살 자국을 부드럽게 */
-  /* 창문 쪽(오른쪽 위)에서만 빛이 보이고 왼쪽 아래로 갈수록 사라짐 */
-  -webkit-mask-image: radial-gradient(ellipse 75% 85% at 85% 20%, #000 0%, transparent 80%);
-          mask-image: radial-gradient(ellipse 75% 85% at 85% 20%, #000 0%, transparent 80%);
+
+/* 어둠 층: 노을빛 → 밤으로 색이 바뀌며 짙어짐 */
+.night-layer { mix-blend-mode: multiply; }   /* 배경을 그 색으로 물들이며 어둡게 */
+
+/* 불빛 층: 어두워질수록 책상 스탠드·모니터 빛이 켜짐 */
+.lamp-glow {
+  mix-blend-mode: screen;                     /* 빛처럼 밝게 더해짐 */
+  background:
+    radial-gradient(circle at 72% 50%, rgba(255, 196, 110, 0.75) 0%, rgba(255, 170, 80, 0.25) 9%, transparent 22%),   /* 스탠드 */
+    radial-gradient(ellipse 9% 12% at 80% 55%, rgba(150, 190, 255, 0.45) 0%, transparent 100%);                        /* 모니터 */
 }

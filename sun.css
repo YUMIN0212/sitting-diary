@@ -1,0 +1,51 @@
+/* =========================================================
+   강의실: 창문 햇살이 바닥·책상 위를 지나가는 효과
+   - 하단 바를 오른쪽으로 움직일수록 창가의 빛이 왼쪽 아래로 길게 퍼짐
+   - 창밖 나뭇잎도 햇빛을 받아 점점 밝아짐
+   - 색은 아래 변수에서 바꾸면 됨
+   ========================================================= */
+.sun-rays {
+  --sun-color: 255, 238, 210;      /* 바닥·책상에 비치는 햇살 색 (r, g, b) */
+  --bloom-color: 255, 246, 215;    /* 창가에 번지는 빛무리 색 */
+  --sun-soft: 0.5;                 /* 햇살 가장자리 진하기 */
+  --sun-core: 0.82;                /* 햇살 가운데 진하기 */
+  /* 아래는 script.js 가 하단 바에 맞춰 바꿈 */
+  --p0: 0; --p1: 0; --p2: 0; --sx: 1; --sy: 1; --win: 0; --bloom: 0;
+
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;                   /* 강의실에서만 보임 */
+  pointer-events: none;
+  transform: scale(1.08);          /* 배경 그림과 똑같이 확대 → 위치 맞춤 */
+  filter: blur(6px);               /* 흐린 배경과 어울리게 */
+}
+#seat.classroom .sun-rays { display: block; }
+
+/* 빛 전체가 창가를 기준으로 뻗어 나감 */
+.sun-rays .sun-move {
+  transform-box: view-box;
+  transform-origin: 1290px 250px;  /* 창문 기둥 옆 */
+  transform: scale(var(--sx), var(--sy));
+}
+
+.sun-rays .s0 { opacity: var(--p0); }
+.sun-rays .s1 { opacity: var(--p1); }
+.sun-rays .s2 { opacity: var(--p2); }
+
+.sun-rays .soft  { fill: rgba(var(--sun-color), var(--sun-soft)); filter: url(#sunSoft); }
+.sun-rays .core  { fill: rgba(var(--sun-color), var(--sun-core)); filter: url(#sunCore); }
+.sun-rays .leaf  { opacity: var(--win); }
+.sun-rays .haze  { fill: url(#sunWinGrad); opacity: calc(var(--win) * 0.25); filter: url(#sunCore); }
+.sun-rays .sun-bloom { fill: rgb(var(--bloom-color)); opacity: var(--bloom); mix-blend-mode: screen; }
+
+/* 단계가 바뀔 때 스르륵 녹아들며 전환 */
+.sun-rays,
+.sun-rays .sun-stage,
+.sun-rays .leaf,
+.sun-rays .haze      { transition: opacity 0.8s ease; }
+.sun-rays .soft,
+.sun-rays .core,
+.sun-rays .sun-bloom { transition: fill 0.8s ease, opacity 0.8s ease; }
+.sun-rays .sun-move  { transition: transform 0.8s ease; }

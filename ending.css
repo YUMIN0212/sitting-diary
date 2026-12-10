@@ -1,0 +1,384 @@
+/* =========================================================
+   엔딩 장면 (#ending)
+   맑은 낮 → 노을 → 별이 뜨는 밤으로 저무는 들판
+   앉아 있던 졸라맨이 일어나 기지개 + 말풍선 → 오른쪽 아래 버튼
+   ========================================================= */
+.end {
+  --t: 11s;                            /* 낮 → 밤 걸리는 시간 */
+  overflow: hidden;
+  background: #0b1030;
+  font-family: 'Noto Sans KR', sans-serif;
+  color: #fff;
+}
+
+/* 엔딩 중에는 오른쪽 위 일기장 아이콘 숨김 */
+.game:has(#ending:target) .ms-btn { opacity: 0; pointer-events: none; }
+
+/* ----- 하늘: 낮 · 노을 · 밤 세 장을 겹쳐 두고 차례로 드러냄 ----- */
+.end-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 70%;
+  pointer-events: none;
+}
+.end-sky.day    { background: linear-gradient(180deg, #3d9cf5 0%, #6cb9fb 45%, #b8e2ff 85%, #e3f4ff 100%); }
+.end-sky.sunset { opacity: 0; background: linear-gradient(180deg, #3b4486 0%, #8a5fa6 30%, #e97c99 58%, #ffa06d 80%, #ffd38d 100%); }
+.end-sky.night  { opacity: 0; background: linear-gradient(180deg, #040720 0%, #0b1240 45%, #1c275a 82%, #2f3b72 100%); }
+.end.play .end-sky.sunset { animation: endSkySunset var(--t) linear forwards; }
+.end.play .end-sky.night  { animation: endSkyNight  var(--t) linear forwards; }
+@keyframes endSkySunset { 0%, 18% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes endSkyNight  { 0%, 52% { opacity: 0; } 92%, 100% { opacity: 1; } }
+
+/* 해: 하늘 높이에서 천천히 내려와 노을빛으로 물들며 지평선 아래로 */
+.end-sunbox { position: absolute; inset: 0 0 32% 0; overflow: hidden; pointer-events: none; }
+.end-sun {
+  position: absolute;
+  left: 24%;
+  top: 12%;
+  width: 6cqw;
+  height: 6cqw;
+  margin-left: -3cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #fff6cf 55%, #ffe58a 100%);
+  box-shadow: 0 0 3cqw 1.4cqw rgba(255, 250, 210, 0.75), 0 0 10cqw 5cqw rgba(255, 240, 180, 0.35);
+}
+.end.play .end-sun { animation: endSun var(--t) cubic-bezier(0.45, 0, 0.7, 1) forwards; }
+@keyframes endSun {
+  0%   { top: 12%; left: 24%; }
+  50%  { top: 70%; left: 30%;
+         background: radial-gradient(circle, #fff3d6 0%, #ffc56e 50%, #ff8a4c 100%);
+         box-shadow: 0 0 3cqw 1.4cqw rgba(255, 160, 90, 0.8), 0 0 12cqw 6cqw rgba(255, 120, 80, 0.4); }
+  70%, 100% { top: 112%; left: 32%;
+         background: radial-gradient(circle, #ffe0b8 0%, #ff9a52 50%, #ff6a3d 100%);
+         box-shadow: 0 0 3cqw 1.4cqw rgba(255, 130, 80, 0.6), 0 0 12cqw 6cqw rgba(255, 100, 70, 0.3); }
+}
+
+/* 뭉게구름: 천천히 흘러가며 하얀색 → 분홍빛 → 밤에는 사라짐 */
+.end-clouds { position: absolute; inset: 0 0 32% 0; pointer-events: none; }
+.end-cloud {
+  position: absolute;
+  width: 12cqw;
+  height: 3.2cqw;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 2.6cqw -1.6cqw 0 0.6cqw #fff, 6.4cqw -0.9cqw 0 0.2cqw #fff;
+  filter: blur(0.12cqw);
+  opacity: 0.92;
+  animation: endDrift 60s linear infinite;
+}
+.end-cloud.c1 { left: 6%;  top: 14%; }
+.end-cloud.c2 { left: 58%; top: 8%;  scale: 0.8; animation-duration: 80s; }
+.end-cloud.c3 { left: 74%; top: 30%; scale: 0.6; animation-duration: 70s; }
+.end-cloud.c4 { left: 30%; top: 36%; scale: 0.5; animation-duration: 90s; }
+@keyframes endDrift { to { translate: 14cqw 0; } }
+.end.play .end-clouds { animation: endCloudTint var(--t) linear forwards; }
+@keyframes endCloudTint {
+  0%, 18% { filter: none; opacity: 1; }
+  50%     { filter: sepia(0.6) saturate(2.4) hue-rotate(-30deg) brightness(1); opacity: 0.85; }
+  85%, 100% { filter: sepia(0.6) saturate(0.6) hue-rotate(180deg) brightness(0.45); opacity: 0; }
+}
+
+/* 달 · 별 · 별똥별 */
+.end-moon {
+  position: absolute;
+  right: 15%;
+  top: 9%;
+  width: 3.4cqw;
+  height: 3.4cqw;
+  border-radius: 50%;
+  background: #fff8dc;
+  box-shadow: inset -0.9cqw -0.5cqw 0 0 #e9dcae, 0 0 2.4cqw 0.6cqw rgba(255, 248, 220, 0.45);
+  opacity: 0;
+  transform: translateY(3cqw);
+  pointer-events: none;
+}
+.end.play .end-moon { animation: endMoon var(--t) ease-out forwards; }
+@keyframes endMoon { 0%, 62% { opacity: 0; transform: translateY(3cqw); } 100% { opacity: 1; transform: none; } }
+
+.end-stars { position: absolute; inset: 0 0 34% 0; opacity: 0; pointer-events: none; }
+.end.play .end-stars { animation: endStarsIn var(--t) linear forwards; }
+@keyframes endStarsIn { 0%, 60% { opacity: 0; } 100% { opacity: 1; } }
+.end-stars i {
+  position: absolute;
+  width: 0.22cqw;
+  height: 0.22cqw;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0.4cqw rgba(255, 255, 255, 0.9);
+  animation: endStar 2.6s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+@keyframes endStar { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+.end-shoot {                           /* 가끔 지나가는 별똥별 */
+  position: absolute;
+  left: 62%;
+  top: 6%;
+  width: 7cqw;
+  height: 0.12cqw;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff);
+  transform: rotate(-24deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.end.play .end-shoot { animation: endShoot 7s calc(var(--t) + 0.5s) ease-out infinite; }
+@keyframes endShoot {
+  0%   { opacity: 0; translate: 0 0; }
+  4%   { opacity: 1; }
+  12%  { opacity: 0; translate: -14cqw 6cqw; }
+  100% { opacity: 0; translate: -14cqw 6cqw; }
+}
+
+/* ----- 땅: 언덕 + 들판 (시간 따라 색이 저묾) ----- */
+.end-land { position: absolute; inset: 0; pointer-events: none; }
+.end.play .end-land.day { animation: endLand var(--t) linear forwards; }
+@keyframes endLand {                  /* 낮 → 노을빛 (밤은 아래 밤 들판이 덮음) */
+  0%, 18% { filter: brightness(1) saturate(1) sepia(0) hue-rotate(0deg); }
+  55%, 100% { filter: brightness(0.8) saturate(1.2) sepia(0.5) hue-rotate(-20deg); }
+}
+.end-land.night { opacity: 0; }
+.end.play .end-land.night { animation: endSkyNight var(--t) linear forwards; }
+.end-land.night .end-hill.h1 { background: linear-gradient(180deg, #1d2a55, #141e42); }
+.end-land.night .end-hill.h2 { background: linear-gradient(180deg, #24325f, #18224a); }
+.end-land.night .end-hill.h3 { background: linear-gradient(180deg, #2b3a6a, #1c2752); }
+.end-land.night .end-ground {
+  background:
+    radial-gradient(ellipse 30% 10% at 50% 18%, rgba(160, 180, 255, 0.12), transparent 70%),
+    linear-gradient(180deg, #23305e 0%, #172149 40%, #0b112e 100%);
+}
+.end-hill {
+  position: absolute;
+  top: 59%;
+  height: 24%;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.end-hill.h1 { left: -12%; width: 62%; background: linear-gradient(180deg, #7cc86a, #5aa957); }
+.end-hill.h2 { right: -16%; width: 70%; top: 62%; background: linear-gradient(180deg, #92d47a, #66b45d); }
+.end-hill.h3 { left: 34%; width: 40%; top: 64%; background: linear-gradient(180deg, #a6dc86, #74bd64); }
+.end-ground {
+  position: absolute;
+  inset: 68% 0 0;
+  background:
+    radial-gradient(ellipse 30% 10% at 50% 18%, rgba(255, 255, 255, 0.18), transparent 70%),
+    linear-gradient(180deg, #8fd36f 0%, #6dbb5c 40%, #4e9a4c 100%);
+}
+.end-horizon {                         /* 노을 때 지평선에 퍼지는 빛 */
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62%;
+  height: 10cqw;
+  margin-top: -5cqw;
+  background: radial-gradient(ellipse 55% 50% at 30% 50%, rgba(255, 200, 130, 0.75), rgba(255, 150, 110, 0.2) 55%, transparent 75%);
+  opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.end.play .end-horizon { animation: endHorizon var(--t) linear forwards; }
+@keyframes endHorizon { 0%, 20% { opacity: 0; } 52% { opacity: 1; } 100% { opacity: 0.12; } }
+
+/* 밤: 반딧불 + 졸라맨 발밑의 따뜻한 빛 + 가장자리 어둡게 */
+.end-flies { position: absolute; inset: 55% 0 0; opacity: 0; pointer-events: none; }
+.end.play .end-flies { animation: endStarsIn var(--t) linear forwards; }
+.end-flies i {
+  position: absolute;
+  width: 0.35cqw;
+  height: 0.35cqw;
+  border-radius: 50%;
+  background: #fff3a0;
+  box-shadow: 0 0 0.6cqw 0.2cqw rgba(255, 230, 110, 0.85);
+  animation: endFly var(--s) ease-in-out infinite alternate, endBlink 2.2s ease-in-out infinite;
+  animation-delay: var(--d), var(--d);
+}
+@keyframes endFly   { to { translate: var(--x) var(--y); } }
+@keyframes endBlink { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+
+.end-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 13%;
+  width: 34cqw;
+  height: 12cqw;
+  margin-left: -17cqw;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 228, 165, 0.6) 0%, rgba(255, 210, 140, 0.2) 45%, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
+.end.play .end-glow { animation: endStarsIn var(--t) linear forwards; }
+
+.end-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(0, 0, 25, 0.45) 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.end.play .end-vignette { animation: endStarsIn var(--t) linear forwards; }
+
+/* ----- 졸라맨 ----- */
+.end-man {
+  position: absolute;
+  left: 50%;
+  top: 34%;                            /* 가운데에서 살짝 아래 */
+  width: 17cqw;
+  aspect-ratio: 338 / 504;
+  margin-left: -8.5cqw;
+  filter: drop-shadow(0 0.8cqw 0.8cqw rgba(10, 15, 40, 0.35)) brightness(1);
+}
+.end.play .end-man { animation: endManLight var(--t) linear forwards; }
+@keyframes endManLight {
+  0%, 18% { filter: drop-shadow(0 0.8cqw 0.8cqw rgba(10, 15, 40, 0.35)) brightness(1); }
+  50%     { filter: drop-shadow(0 0.8cqw 0.8cqw rgba(60, 20, 40, 0.4)) brightness(0.95); }
+  100%    { filter: drop-shadow(0 0.8cqw 0.8cqw rgba(0, 0, 20, 0.5)) brightness(0.85); }
+}
+.end-sprite {                          /* 일어나는 16장면 (가로로 붙은 그림) */
+  position: absolute;
+  inset: 0;
+  background: url('images/ending_stand.webp') 0 0 / 1600% 100% no-repeat;
+}
+.end-chair,
+.end-body {                            /* 다 일어난 뒤: 의자와 사람을 나눠서 사람만 기지개 */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  opacity: 0;
+}
+.end-body { transform-origin: 62% 97%; }
+.end-man.split .end-sprite { opacity: 0; }
+.end-man.split .end-chair,
+.end-man.split .end-body { opacity: 1; }
+
+/* 기지개 때 머리 옆 노란 반짝 선 */
+.end-yay {
+  position: absolute;
+  left: 79%;
+  top: 1%;
+  width: 3cqw;
+  height: 3cqw;
+  opacity: 0;
+  pointer-events: none;
+}
+.end-yay i {
+  position: absolute;
+  left: 0;
+  width: 1.3cqw;
+  height: 0.32cqw;
+  border-radius: 99px;
+  background: #ffc21a;
+}
+.end-yay i:nth-child(1) { top: 0.6cqw; transform: rotate(-35deg); }
+.end-yay i:nth-child(2) { top: 1.5cqw; left: 0.25cqw; }
+.end-yay i:nth-child(3) { top: 2.4cqw; transform: rotate(35deg); }
+.end-man.yay .end-yay { animation: endYay 0.7s ease-out 2; }
+@keyframes endYay {
+  0%   { opacity: 0; transform: translateX(-0.4cqw) scale(0.6); }
+  40%  { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateX(0.4cqw); }
+}
+
+/* 말풍선 "으아.. 드디어 서보네" (시작화면 말풍선과 같은 흰 클레이) */
+.end-say {
+  position: absolute;
+  left: 78%;
+  bottom: 104%;
+  padding: 0.8cqw 1.1cqw;
+  border-radius: 1.2cqw;
+  white-space: nowrap;
+  font-family: 'DungGeunMo', 'Noto Sans KR', sans-serif;
+  font-size: 1.25cqw;
+  line-height: 1.4;
+  color: #2e3038;
+  background: linear-gradient(180deg, #fff 0%, #f2f3f6 45%, #dfe2e8 100%);
+  box-shadow:
+    inset 0 0.22cqw 0.3cqw #fff,
+    inset 0 -0.4cqw 0.65cqw rgba(130, 140, 165, 0.38);
+  filter: drop-shadow(0 1cqw 0.9cqw rgba(10, 15, 40, 0.35));
+  transform-origin: left bottom;
+  opacity: 0;
+  transform: scale(0.7);
+  pointer-events: none;
+}
+.end-say::after {                      /* 아래 왼쪽 꼬리 */
+  content: '';
+  position: absolute;
+  left: 0.9cqw;
+  top: calc(100% - 0.12cqw);
+  width: 1.8cqw;
+  height: 1.3cqw;
+  background: #d6dae2;
+  clip-path: polygon(15% 0, 100% 0, 0 100%);
+}
+.end-man.talk .end-say { animation: endSay 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) forwards; }
+@keyframes endSay { to { opacity: 1; transform: none; } }
+
+/* ----- 오른쪽 아래 버튼 ----- */
+.end-btns {
+  position: absolute;
+  right: 2.5%;
+  bottom: 4%;
+  display: flex;
+  gap: 0.8cqw;
+  transform: translateY(1cqw);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.8s, transform 0.8s, visibility 0.8s;
+}
+.end.done .end-btns { opacity: 1; visibility: visible; transform: none; }
+.end-btns button {
+  padding: 0.85cqw 2cqw;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: clamp(12px, 1.15cqw, 20px);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s, background 0.18s, color 0.18s;
+}
+.end-replay,
+.end-diary {                           /* 두 버튼 모두 반투명 유리 알약 */
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  box-shadow: inset 0 0 0 0.1cqw rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.end-replay:hover,
+.end-diary:hover { background: #fff; color: #2a2f4a; }
+.end-replay:active,
+.end-diary:active { transform: translateY(0.2cqw); }
+
+/* 건너뛰기 (오른쪽 아래, 버튼이 나오면 사라짐) */
+.end-skip {
+  position: absolute;
+  right: 2.5%;
+  bottom: 4%;
+  padding: 0.5cqw 1.1cqw;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.9);
+  font-family: inherit;
+  font-size: 0.85cqw;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.4s;
+}
+.end-skip:hover { background: rgba(255, 255, 255, 0.34); }
+.end.done .end-skip { opacity: 0; pointer-events: none; }
+
+/* ----- 화면이 하얗게 번지는 전환 ----- */
+.end-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  background: #fff;
+  pointer-events: none;
+  opacity: 0;
+}

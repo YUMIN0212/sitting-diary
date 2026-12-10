@@ -1,37 +1,34 @@
 /* =========================================================
    자리 장면: 하단 아이콘 버튼 2개 + 상자 열고 닫기
-   (style.css, panels.css 다음에 불러옴)
-   위치 %는 시안(1684×943) 기준
+   (style.css, panels.css 다음에 불러옴, 위치 %는 시안 1684×943 기준)
+   색·호버·눌림 모양은 classroom.css / home.css
    ========================================================= */
 
-/* ----- 처음엔 두 상자 숨김 (아이콘을 눌러야 나타남) ----- */
+/* ----- 두 상자: 처음엔 숨김, 아이콘을 누르면 열림 (말풍선보다 위) ----- */
 #seat .gif-box,
-#seat .info {
-  visibility: hidden;
-}
+#seat .info      { visibility: hidden; z-index: 8; }
 #seat .gif-box.open,
-#seat .info.open {
-  visibility: visible;
-}
+#seat .info.open { visibility: visible; }
 
-/* ----- 하단 아이콘 버튼 (모양은 .glass) ----- */
+/* ----- 하단 아이콘 버튼 ----- */
 .dock-btn {
   position: absolute;
   bottom: 4.9%;
+  z-index: 6;
   width: 6.18%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 0;
   cursor: pointer;
-  z-index: 6;
   transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
 }
 .dock-gif  { left: 9.98%; }
 .dock-info { left: 83.84%; }
+.dock-btn:active { transform: scale(0.95); }
 
-/* 아이콘: SVG 선 그림이라 크기를 키워도 깨지지 않음 */
+/* 아이콘: SVG 선 그림 */
 .dock-btn svg {
   width: 58%;
   height: 58%;
@@ -40,23 +37,13 @@
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
 }
 .dock-btn .solid { fill: #fff; stroke: none; }
 
-.dock-btn:hover  { background: rgba(255, 255, 255, 0.3); }
-.dock-btn:active { transform: scale(0.95); }
-
-/* 상자가 열려 있을 때 버튼 표시 */
-.dock-btn.active {
-  background: rgba(255, 255, 255, 0.38);
-  border-color: #fff;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6),
-              0 0 18px rgba(255, 245, 190, 0.7);
-}
 /* ----- TV 효과의 빛나는 점 ----- */
 .tv-dot {
   position: absolute;
+  z-index: 7;
   width: 0.55cqw;
   height: 0.55cqw;
   border-radius: 50%;
@@ -64,10 +51,4 @@
   box-shadow: 0 0 8px 3px rgba(255, 255, 255, 0.95),
               0 0 22px 8px rgba(255, 245, 210, 0.6);
   pointer-events: none;
-  z-index: 7;
-}
-/* 열린 상자가 말풍선보다 위에 오게 */
-#seat .info,
-#seat .gif-box {
-  z-index: 8;
 }

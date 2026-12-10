@@ -1,0 +1,265 @@
+/* =========================================================
+   로딩 화면: 처음 접속하면 그림을 미리 불러오는 동안 보임
+   ========================================================= */
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 100;                      /* 모든 장면 · 미션 팝업보다 위 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: 'Noto Sans KR', sans-serif;
+  color: #fff;
+  transition: opacity 0.7s ease, visibility 0.7s;
+}
+.loader.done { opacity: 0; visibility: hidden; }
+.loader { background: #2d9ff8; }     /* 하늘 맨 위 색 (땅이 올라올 때 위쪽 틈도 같은 하늘색) */
+.mission { z-index: 120; }           /* 미션 팝업은 로딩 화면 위에 뜸 */
+
+/* 착지할 때 아래에서 올라오는 땅 (시작화면 배경 그림 그대로, 건물·캐릭터 없이) */
+.ld-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translateY(100%);
+  will-change: transform;
+}
+
+/* 하늘: 시작화면 하늘과 같은 색 → 착지할 때 걷히면서 시작화면 하늘로 그대로 이어짐 */
+.loader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #2d9ff8 0%, #42aff9 50%, #79cdfb 100%);
+  opacity: var(--sky-op, 1);
+}
+
+/* 구름 (그림 없이 CSS로) */
+.ld-cloud {
+  position: absolute;
+  width: 16cqw;
+  height: 4.5cqw;
+  border-radius: 99px;
+  background: #fff;
+  opacity: 0.85;
+  filter: blur(0.25cqw);
+}
+.ld-cloud::before,
+.ld-cloud::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+.ld-cloud::before { width: 7cqw; height: 7cqw; left: 2.5cqw; bottom: 1.2cqw; }
+.ld-cloud::after  { width: 5cqw; height: 5cqw; left: 8cqw;   bottom: 1.5cqw; }
+
+/* 로딩 중: 옆으로 천천히 흘러감 */
+.ld-cloud.c1,
+.ld-cloud.c2,
+.ld-cloud.c3 { animation: ldCloud linear infinite; }
+.ld-cloud.c1 { top: 12%; animation-duration: 38s; animation-delay: -6s; }
+.ld-cloud.c2 { top: 30%; transform: scale(0.6); animation-duration: 52s; animation-delay: -30s; opacity: 0.7; }
+.ld-cloud.c3 { top: 8%;  transform: scale(0.8); animation-duration: 45s; animation-delay: -20s; }
+@keyframes ldCloud {
+  from { left: -22cqw; }
+  to   { left: 110cqw; }
+}
+
+/* 가운데 GIF */
+.ld-gif {
+  width: 9cqw;
+  height: auto;
+  margin: 1.6cqw 0 1.4cqw;
+}
+
+/* 진행 바: 막대만 */
+.ld-bar { width: 23cqw; }
+.ld-clock,
+.ld-pct { display: none; }           /* 시계 · 퍼센트 숨김 */
+.ld-track {
+  position: relative;
+  height: 0.6cqw;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0.15cqw 0.4cqw rgba(0, 40, 100, 0.25);
+}
+.ld-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #51b333, #f5e328, #f08218, #e71f19);
+  background-size: 23cqw 100%;
+  transition: width 0.25s ease-out;
+}
+.ld-fill::after {                    /* 끝의 흰 구슬 */
+  content: '';
+  position: absolute;
+  right: -0.9cqw;
+  top: 50%;
+  width: 1.8cqw;
+  height: 1.8cqw;
+  margin-top: -0.9cqw;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.15cqw 0.4cqw rgba(0, 0, 0, 0.35);
+}
+
+/* 안내 문구 */
+.ld-tip {
+  margin-top: 1.3cqw;
+  min-height: 1.6em;
+  font-size: 1.05cqw;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0.1cqw 0.3cqw rgba(0, 40, 100, 0.4);
+  transition: opacity 0.3s;
+}
+.ld-tip.fade { opacity: 0; }
+
+/* =========================================================
+   로딩이 끝나면: 하늘을 뚫고 떨어지는 연출
+   - 구름이 아래에서 위로 휙휙 지나감 (= 내가 떨어지는 중)
+   - 다이어리가 속도선을 끌며 떨어져 와서 가운데에 뚝 착지
+   - 아래에서 시작화면이 올라오며 하늘이 걷히고 미션 팝업 등장
+   ========================================================= */
+.loader.fall .ld-gif,
+.loader.fall .ld-bar,
+.loader.fall .ld-tip,
+.loader.fall .ld-cloud:not(.fall-cloud) { visibility: hidden; }
+
+/* 떨어질 때 지나가는 구름: 로딩 구름과 같은 모양 (위치는 loader.js 가 움직임) */
+.ld-cloud.fall-cloud { left: 0; top: 0; will-change: transform; }
+
+/* 속도선: 다이어리 주변에만 (위치는 loader.js 가 다이어리를 따라 움직임) */
+.fall-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.14cqw;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: -0.12cqw 0 0 rgba(0, 230, 255, 0.5), 0.12cqw 0 0 rgba(255, 70, 140, 0.4);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* =========================================================
+   떨어지는 다이어리 → 바닥에 착지 → 누르면 미션 팝업
+   (#dropDiary 는 로딩 화면 밖, 게임 창 바로 안에 있음)
+   ========================================================= */
+@property --dot { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+.drop-diary {
+  position: absolute;
+  left: 50%;
+  bottom: 20%;                       /* 길 위에 닿는 위치 (다이어리 아래쪽 기준) */
+  z-index: 101;                      /* 떨어지는 동안엔 로딩 하늘보다 위 */
+  width: 11cqw;
+  height: 9.8cqw;
+  margin-left: -5.5cqw;              /* 가운데 맞춤 */
+  padding: 0;
+  border: 0;
+  background: none;
+  visibility: hidden;
+  pointer-events: none;
+  cursor: pointer;
+}
+.drop-diary.falling,
+.drop-diary.landed { visibility: visible; }
+.drop-diary.landed { pointer-events: auto; }
+
+/* 바닥 그림자 */
+.dd-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -0.9cqw;
+  width: 10cqw;
+  height: 1.8cqw;
+  margin-left: -5cqw;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(30, 40, 60, 0.4), transparent);
+  opacity: 0;
+  transform: scale(0.2);
+}
+.drop-diary.falling .dd-shadow { animation: ddShadow 1.85s 0.2s both; }
+.drop-diary.landed  .dd-shadow { opacity: 1; transform: none; }
+@keyframes ddShadow {
+  0%, 60% { opacity: 0;   transform: scale(0.2); }
+  85%     { opacity: 1;   transform: scale(1.15); }   /* 닿는 순간 넓게 */
+  100%    { opacity: 1;   transform: scale(1); }
+}
+
+/* 다이어리 몸통 (아래쪽 가운데가 바닥에 닿음) */
+.dd-body {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(-0.2cqw 0 0 rgba(0, 230, 255, 0.5))
+          drop-shadow(0.2cqw 0 0 rgba(255, 70, 140, 0.4));
+}
+.dd-body svg { display: block; width: 100%; height: auto; }
+.drop-diary.falling .dd-body {
+  animation: ddFall 1.85s 0.2s both,
+             ddDots 0.45s 0.2s both;           /* 나타날 때 망점 → 또렷하게 */
+  -webkit-mask: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.5px)) 0 0 / 0.7cqw 0.7cqw;
+          mask: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.5px)) 0 0 / 0.7cqw 0.7cqw;
+}
+@keyframes ddFall {
+  0%   { transform: translateY(-70cqw) rotate(-24deg);                  animation-timing-function: cubic-bezier(0.3, 0.6, 0.5, 1); }
+  38%  { transform: translateY(-26cqw) rotate(8deg);                    animation-timing-function: ease-in-out; }   /* 함께 떨어지는 중 */
+  58%  { transform: translateY(-20cqw) rotate(-5deg);                   animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }  /* 땅이 보이며 쭉 */
+  82%  { transform: translateY(0)       rotate(-3deg) scale(1.12, 0.84); animation-timing-function: ease-out; }    /* 바닥에 뚝! */
+  91%  { transform: translateY(-1.6cqw) rotate(-6deg) scale(0.97, 1.04); animation-timing-function: ease-in; }     /* 통 */
+  100% { transform: translateY(0)       rotate(-5deg); }
+}
+@keyframes ddDots {
+  from { --dot: 0px; }
+  to   { --dot: 0.6cqw; }
+}
+
+/* 착지 후: 살짝 비스듬히 놓여서 은은하게 반짝 (눌러 보라는 신호) */
+.drop-diary.landed .dd-body {
+  transform: rotate(-5deg);
+  animation: ddGlow 1.6s ease-in-out infinite;
+}
+@keyframes ddGlow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 236, 140, 0)); }
+  50%      { filter: drop-shadow(0 0 0.8cqw rgba(255, 236, 140, 0.95)); }
+}
+.drop-diary.landed:hover .dd-body { transform: rotate(-5deg) translateY(-0.6cqw) scale(1.04); }
+
+/* 안내 말풍선 */
+.dd-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, -0.8cqw);
+  padding: 0.45cqw 1cqw;
+  border-radius: 99px;
+  background: #2b3145;
+  color: #fff;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.95cqw;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 0.2cqw 0.6cqw rgba(0, 40, 100, 0.3);
+  opacity: 0;
+  pointer-events: none;
+}
+.drop-diary.landed .dd-hint { animation: ddHint 1.2s 0.4s ease-in-out infinite both; }
+@keyframes ddHint {
+  0%, 100% { opacity: 1; transform: translate(-50%, -0.8cqw); }
+  50%      { opacity: 1; transform: translate(-50%, -1.5cqw); }
+}
+
+/* START 를 누르면: 로딩 화면이 걷히며 같은 배경 위로 건물 · 캐릭터 · 타이틀이 나타남 */
+.loader.fall.done { transition: opacity 0.8s ease, visibility 0.8s; }

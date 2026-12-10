@@ -4,46 +4,51 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>나의 하루</title>
-    <!-- 스타일css -->
-    <link rel="stylesheet" href="style.css" />
-    <!-- 강의실 세부정보창 -->
-    <link rel="stylesheet" href="panels.css" />
-    <!-- 집 -->
-    <link rel="stylesheet" href="home.css" />
-    <!-- 대화창 ('나' 글꼴: Noto Sans KR) -->
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"
     />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="panels.css" />
+    <link rel="stylesheet" href="home.css" />
     <link rel="stylesheet" href="dialog.css" />
     <link rel="stylesheet" href="dock.css" />
     <link rel="stylesheet" href="thought.css" />
     <link rel="stylesheet" href="night.css" />
     <link rel="stylesheet" href="classroom.css" />
+    <link rel="stylesheet" href="sun.css" />
+    <link rel="stylesheet" href="mission.css" />
+    <link rel="stylesheet" href="diary.css" />
+    <link rel="stylesheet" href="guide.css" />
+    <link rel="stylesheet" href="ending.css" />
+    <link rel="stylesheet" href="loader.css" />
   </head>
   <body>
     <!-- 게임 창 (16:9) -->
     <div class="game">
       <!-- 장면 1 : 시작화면 -->
       <section id="start" class="scene">
-        <img class="bg" src="images/start_bg.jpg" alt="" />
+        <img class="bg" src="images/start_bg.png" alt="" />
+        <div class="clouds" aria-hidden="true">
+          <img src="images/clouds.png" alt="" />
+          <img src="images/clouds.png" alt="" />
+        </div>
 
         <a href="#home" class="building house">
           <img src="images/home.png" alt="집" />
-          <span class="tag"><small>HOME</small><b>과제 수행 구역</b></span>
+          <span class="tag"><small>HOME</small><b>과제 하러 가기</b></span>
         </a>
-
         <a href="#school" class="building school">
           <img src="images/school.png" alt="학교" />
-          <span class="tag"><small>SCHOOL</small><b>출석 수행 구역</b></span>
+          <span class="tag"><small>SCHOOL</small><b>수업 들으러 가기</b></span>
         </a>
 
         <img class="man" src="images/man.png" alt="사람" />
+        <div id="manSay" class="man-say is-idle"></div>
 
-        <!-- 시작화면 제목 -->
         <div class="start-title">
+          <img class="top-title" src="images/title.png" alt="오늘도 착석중" />
           <p class="st-label">SITTING DIARY – THE WAY I SIT</p>
-          <h1 class="st-main">의자에 따른 앉는 자세 변화</h1>
           <p class="st-guide">
             <span class="st-arrow">▶</span> 집 또는 학교를 선택하세요
           </p>
@@ -54,20 +59,14 @@
       <section id="home" class="scene">
         <img class="bg" src="images/myroom.png" alt="집 안" />
 
-        <!-- 고를 수 있는 흰 의자 -->
+        <!-- 고를 수 있는 흰 의자 (방 그림 1671×941 좌표) -->
         <svg
           class="room-layer"
           viewBox="0 0 1671 941"
           preserveAspectRatio="xMidYMid slice"
         >
           <a href="#tasks" class="room-chair" aria-label="자리에 앉기">
-            <image
-              href="images/roomchair.png"
-              x="0"
-              y="0"
-              width="1671"
-              height="941"
-            />
+            <image href="images/roomchair.png" width="1671" height="941" />
             <path
               class="hit"
               d="M1070,526 L1066,529 L1066,538 L1087,602 L1096,641 L1094,661 L1090,675 L1080,699 L1081,708 L1077,714 L1077,722 L1083,732 L1089,735 L1100,746 L1115,753 L1128,753 L1139,748 L1148,748 L1152,752 L1152,770 L1150,772 L1139,770 L1132,781 L1074,787 L1071,789 L1070,795 L1067,798 L1060,801 L1059,811 L1068,820 L1077,821 L1084,813 L1085,805 L1088,802 L1132,802 L1134,804 L1113,828 L1113,838 L1102,847 L1103,856 L1114,866 L1121,866 L1125,864 L1129,858 L1129,847 L1127,845 L1127,840 L1131,836 L1153,820 L1162,823 L1170,823 L1177,816 L1183,817 L1210,832 L1222,837 L1226,837 L1228,840 L1222,848 L1223,856 L1233,866 L1238,866 L1243,861 L1243,789 L1237,786 L1227,784 L1178,779 L1175,776 L1175,754 L1178,750 L1185,750 L1192,756 L1201,756 L1207,747 L1210,745 L1215,745 L1224,734 L1229,732 L1237,732 L1243,727 L1244,695 L1233,690 L1231,688 L1234,671 L1237,668 L1249,667 L1249,658 L1246,655 L1239,652 L1210,652 L1196,654 L1189,658 L1189,664 L1193,667 L1200,669 L1210,669 L1213,672 L1213,677 L1210,680 L1189,674 L1174,673 L1172,671 L1173,651 L1169,636 L1169,625 L1165,611 L1165,604 L1156,573 L1148,555 L1136,543 L1119,534 L1086,526 Z"
@@ -76,7 +75,6 @@
         </svg>
         <span class="room-tip">자리에 앉기</span>
 
-        <!-- 대화창 -->
         <div class="dialog">
           <div class="dlg-face">
             <img src="images/dialog_face.png" alt="" />
@@ -100,7 +98,6 @@
       <!-- 장면 2-1 : 과제 선택창 -->
       <section id="tasks" class="scene">
         <img class="bg" src="images/myroom.png" alt="" />
-
         <h2 class="tasks-title">어떤 과제부터 해치울까?</h2>
 
         <div class="task-box glass">
@@ -134,7 +131,7 @@
           </button>
         </div>
 
-        <a href="#home" class="back">← 돌아가기</a>
+        <a href="#start" class="back">← 돌아가기</a>
       </section>
 
       <!-- 장면 3 : 학교 (강의실) + 고를 수 있는 흰 의자 4개 -->
@@ -166,7 +163,6 @@
           aria-label="수업 열심히 듣자석"
         ></a>
 
-        <!-- 대화창 -->
         <div class="dialog">
           <div class="dlg-face">
             <img src="images/dialog_face_school.png" alt="" />
@@ -187,7 +183,7 @@
         <a href="#start" class="back">← 돌아가기</a>
       </section>
 
-      <!-- 장면 4 : 자리에 앉은 뒤 (시간 조절) -->
+      <!-- 장면 4 : 자리에 앉은 뒤 (집·학교 공통, 내용은 script.js 가 채움) -->
       <section id="seat" class="scene">
         <img
           id="seatBg"
@@ -196,31 +192,124 @@
           alt="자리"
         />
 
-        <!-- 방이 점점 어두워지는 층 (집에서만 사용) -->
+        <!-- 빛 효과: 방 어두워짐 · 스탠드 · 햇살 -->
         <div id="nightLayer" class="night-layer"></div>
         <div id="lampGlow" class="lamp-glow"></div>
-        <div id="sunGlow" class="sun-glow"></div>
+
+        <svg
+          id="sunRays"
+          class="sun-rays"
+          viewBox="0 0 1671 941"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <defs>
+            <filter id="sunSoft" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation="9" />
+            </filter>
+            <filter id="sunCore" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation="4" />
+            </filter>
+            <filter id="sunBloom" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="28" />
+            </filter>
+            <linearGradient id="sunWinGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="rgb(255,246,205)" stop-opacity="1" />
+              <stop
+                offset="1"
+                stop-color="rgb(255,246,205)"
+                stop-opacity="0.55"
+              />
+            </linearGradient>
+            <clipPath id="sunWinClip">
+              <rect x="806" y="278" width="134" height="170" />
+              <rect x="1008" y="246" width="198" height="208" />
+              <rect x="1308" y="203" width="320" height="266" />
+            </clipPath>
+            <filter id="sunLeaf">
+              <feColorMatrix
+                type="matrix"
+                values="
+        1.00 0.34 -0.14 0 0.04
+        0    1.06  0    0 0.03
+        0    0     0.90 0 0
+        0    0     0    1 0"
+              />
+            </filter>
+          </defs>
+          <g class="sun-window">
+            <image
+              class="leaf"
+              href="images/classroom.png"
+              width="1671"
+              height="941"
+              clip-path="url(#sunWinClip)"
+              filter="url(#sunLeaf)"
+            />
+            <g class="haze">
+              <rect x="806" y="278" width="134" height="170" />
+              <rect x="1008" y="246" width="198" height="208" />
+              <rect x="1308" y="203" width="320" height="266" />
+            </g>
+          </g>
+          <g class="sun-bloom" filter="url(#sunBloom)">
+            <ellipse cx="1320" cy="300" rx="70" ry="110" />
+            <ellipse cx="1245" cy="330" rx="45" ry="100" />
+          </g>
+          <g class="sun-move">
+            <g class="sun-stage s0">
+              <path
+                class="soft"
+                d="M1100,780 1100,773 1086,765 1084,748 1080,743 1047,738 942,746 930,751 916,767 916,773 929,787 954,799 1000,807 1042,799Z M1298,276 1290,277 1216,374 1210,397 1209,453 1168,455 1138,464 1135,491 1093,501 1099,519 1097,554 1101,558 1101,572 1082,574 1060,569 1039,583 960,708 960,719 1017,713 1071,714 1076,711 1080,695 1097,681 1139,614 1154,581 1163,575 1161,568 1140,566 1139,508 1158,501 1194,501 1213,516 1225,519 1238,500 1246,495 1246,475 1283,410 1292,404 1300,369 1301,288Z"
+              />
+              <path
+                class="core"
+                d="M1084,780 1084,774 1070,769 1070,750 1055,744 960,748 939,752 925,764 925,770 932,774 968,776 969,796 995,801 1012,801Z M1140,587 1110,585 1091,589 1083,597 1040,599 1001,664 999,674 1008,685 1023,683 1040,674 1051,674 1067,666 1073,645 1087,645 1090,654 1098,656 1126,619 1140,594Z M1134,502 1128,502 1108,530 1102,544 1103,551 1135,549Z M1296,289 1288,291 1217,387 1213,456 1209,459 1163,460 1151,471 1150,480 1197,478 1200,480 1200,498 1211,509 1220,509 1225,500 1225,478 1235,477 1293,375Z"
+              />
+            </g>
+            <g class="sun-stage s1">
+              <path
+                class="soft"
+                d="M877,533 870,533 830,561 824,568 824,576 843,578 882,574 884,561Z M1298,272 1288,275 1215,366 1210,389 1210,452 1207,455 1116,458 1114,487 1100,494 1052,492 1049,463 1037,461 1016,473 1016,493 1007,497 916,502 903,507 903,513 958,516 968,531 968,565 996,568 997,583 930,589 918,595 915,604 891,613 875,613 874,595 871,594 832,596 832,612 729,625 719,633 621,758 621,764 658,764 764,749 800,717 836,671 851,672 850,694 825,722 825,730 837,740 890,736 890,752 815,766 807,777 807,784 812,789 812,803 787,809 767,809 758,797 706,782 598,796 579,812 578,826 668,819 669,834 585,851 577,855 577,861 648,887 663,888 885,846 885,839 822,820 822,804 877,802 896,810 949,822 993,828 1065,817 1154,796 1155,787 1094,768 1093,757 1078,743 962,743 954,741 954,727 984,717 1022,711 1056,712 1064,721 1075,723 1076,715 1098,687 1150,591 1151,582 1159,576 1159,570 1103,576 1060,572 1041,579 1022,579 1016,537 1017,517 1025,510 1040,507 1082,509 1092,519 1099,558 1138,556 1141,544 1137,511 1145,503 1195,501 1215,518 1224,518 1233,501 1243,495 1243,476 1251,468 1277,422 1295,421 1298,415 1301,320Z"
+              />
+              <path
+                class="core"
+                d="M863,839 807,821 790,821 593,856 593,862 650,881 663,882 863,845Z M730,794 707,788 690,788 613,798 595,804 588,811 588,817 730,800Z M818,773 818,780 868,784 881,792 899,796 905,805 978,821 1053,812 1137,794 1135,787 1079,772 1071,755 1062,750 952,748 844,764Z M852,619 732,634 641,748 640,756 761,741 852,626Z M1044,599 1039,595 1022,595 925,608 845,725 845,732 936,723 971,715 993,691 1042,610Z M1011,518 1005,518 976,546 972,554 974,562 1011,562 1015,559Z M1083,499 1083,505 1096,518 1101,551 1136,548 1132,523 1134,498 1108,496Z M1296,288 1286,291 1216,382 1214,456 1209,460 1156,461 1151,465 1152,475 1233,476 1238,472 1292,378Z"
+              />
+            </g>
+            <g class="sun-stage s2">
+              <path
+                class="soft"
+                d="M604,923 517,881 498,868 486,867 395,881 226,915 199,923 196,931 198,940 604,940Z M367,837 346,823 345,807 329,806 160,832 151,838 150,854 153,862 164,870 183,874 367,844Z M95,655 96,662 132,680 200,679 220,684 219,699 169,704 153,714 150,764 156,770 316,752 331,746 360,747 369,738 369,701 366,695 355,688 329,690 329,675 337,670 333,650 252,656 237,663 217,661 188,646Z M732,574 726,558 716,556 686,577 658,581 655,589 729,587Z M877,528 864,531 831,552 825,561 823,576 834,579 882,574 884,562Z M791,351 788,363 789,404 797,406 798,355 797,351Z M997,295 989,298 984,327 950,359 946,369 943,432 947,450 999,451 1001,349Z M1492,476 1307,471 1301,467 1301,287 1298,264 1290,261 1260,297 1236,312 1229,324 1217,327 1210,375 1210,450 1206,455 1117,456 1112,460 1112,490 1091,494 1052,494 1051,462 1046,457 1007,458 1007,497 922,502 906,506 906,513 945,513 958,518 967,532 968,566 1005,568 1005,584 955,587 903,596 869,594 846,597 843,609 699,626 684,636 545,765 545,772 567,776 753,753 793,741 854,741 854,757 822,761 805,771 802,798 767,803 723,785 687,781 525,805 502,817 500,827 511,833 538,835 625,821 664,820 664,836 558,856 550,860 550,866 655,910 680,913 917,865 917,859 825,824 824,807 849,807 860,817 976,852 1028,846 1148,822 1158,812 1156,771 1162,728 1157,716 1139,713 1139,699 1154,693 1158,686 1160,610 1174,599 1212,596 1270,585 1292,578 1299,569 1308,565 1343,562 1350,536 1373,536 1401,529 1449,524 1492,482Z"
+              />
+              <path
+                class="core"
+                d="M595,926 494,874 482,874 230,919 212,925 213,940 595,940Z M896,858 805,823 789,823 568,861 566,868 659,904 680,906 895,865Z M352,835 338,827 330,815 298,817 164,838 159,842 159,855 173,867 189,867 352,841Z M724,793 705,787 690,787 522,812 513,820 513,826 532,827 641,809 724,800Z M815,774 815,782 837,785 949,771 1038,767 1038,783 875,809 875,815 979,845 1143,816 1150,811 1150,797 1143,790 1085,776 1069,776 1068,752 1058,749 978,744 828,766Z M1156,728 1150,721 1094,728 1094,738 1100,741 1151,738 1156,735Z M327,700 271,701 164,712 158,719 159,759 163,763 322,744 327,735Z M332,657 319,655 256,661 247,665 247,671 332,665Z M211,672 210,665 187,653 122,659 122,665 135,672Z M863,617 808,619 698,633 571,757 567,769 754,747 767,742 855,635Z M1161,588 1092,593 1085,602 1071,602 1054,593 928,608 906,633 845,721 843,733 876,732 993,714 1012,698 1025,677 1036,667 1045,646 1056,636 1069,632 1084,633 1090,693 1104,694 1127,686 1137,677 1148,655 1150,612 1161,595Z M874,547 868,547 840,564 840,570 874,567Z M1019,502 1001,506 977,533 971,553 972,562 1011,562 1016,558 1013,517Z M1279,485 1315,490 1343,484 1343,478 1301,476 1295,471 1291,458 1285,458Z M992,341 983,343 950,379 948,432 951,436 979,435 994,424 996,362Z M1295,281 1289,281 1217,368 1214,378 1213,455 1208,459 1119,460 1117,476 1119,479 1136,479 1136,495 1080,498 1080,505 1086,507 1096,520 1101,552 1136,549 1134,510 1141,501 1142,480 1196,478 1197,498 1204,500 1214,513 1219,540 1249,539 1247,502 1251,490 1234,490 1233,475 1284,401 1293,401Z"
+              />
+            </g>
+          </g>
+        </svg>
 
         <p id="seatLabel" class="seat-label"></p>
 
-        <!-- 왼쪽: 유리 상자 안에서 GIF 계속 재생 -->
+        <!-- 왼쪽: 자세 변화 GIF -->
         <div class="gif-box glass">
           <img id="seatGif" src="images/gif/seat1.gif" alt="전체 자세 변화" />
         </div>
 
-        <!-- GIF에서 뽑은 정지 자세 그림 -->
+        <!-- 가운데: 지금 시간의 자세 + 말풍선 -->
         <img
           id="pose"
           class="pose"
           src="images/pose/seat1/frame_00.png"
           alt="앉은 자세"
         />
-        <!-- 생각 말풍선 (시간에 따라 바뀜) -->
         <div id="thought" class="thought"></div>
-        <!-- 오른쪽: 관찰 정보 + 그림 읽는 법 -->
         <div id="profSay" class="prof-say">
           <span class="prof-name">교수님</span><span id="profText"></span>
         </div>
+
+        <!-- 오른쪽: 관찰 보고서 -->
         <aside class="info glass">
           <header class="info-head">
             <p id="infoDate" class="info-date"></p>
@@ -312,25 +401,19 @@
             </section>
           </div>
         </aside>
-        <!-- 아래쪽 시간 조절 바 -->
+
+        <!-- 아래쪽 시간 조절 바 (프리셋 목록 · 눈금은 script.js 가 채움) -->
         <div class="timebar">
           <div class="clock">
-            <span id="clockTime">1:00</span><small id="clockAmPm">PM</small>
+            <span id="clockTime"></span><small id="clockAmPm"></small>
+            <em id="clockNote"></em>
           </div>
 
           <div class="preset">
             <button id="presetBtn" class="preset-btn" type="button">
               PRESET <span class="arrow">^</span>
             </button>
-            <ul id="presetList" class="preset-list">
-              <li><button type="button" data-min="0">0분</button></li>
-              <li><button type="button" data-min="15">15분</button></li>
-              <li><button type="button" data-min="30">30분</button></li>
-              <li><button type="button" data-min="45">45분</button></li>
-              <li><button type="button" data-min="60">60분</button></li>
-              <li><button type="button" data-min="75">75분</button></li>
-              <li><button type="button" data-min="90">90분</button></li>
-            </ul>
+            <ul id="presetList" class="preset-list"></ul>
           </div>
 
           <div class="slider-wrap">
@@ -343,18 +426,11 @@
               step="1"
               value="0"
             />
-            <div class="ticks">
-              <span style="left: 0%">0</span>
-              <span style="left: 16.667%">15</span>
-              <span style="left: 33.333%">30</span>
-              <span style="left: 50%">45</span>
-              <span style="left: 66.667%">60</span>
-              <span style="left: 83.333%">75</span>
-              <span style="left: 100%">90분</span>
-            </div>
+            <div class="ticks"></div>
           </div>
         </div>
-        <!-- 하단 아이콘 버튼 (왼쪽: GIF 상자 / 오른쪽: 정보 상자) -->
+
+        <!-- 하단 아이콘 (왼쪽: GIF 상자 / 오른쪽: 보고서 상자) -->
         <button
           id="dockGif"
           class="dock-btn dock-gif glass"
@@ -383,10 +459,157 @@
             <path d="M11 10h5M11 14.3h5M8 18h8" />
           </svg>
         </button>
+
         <a id="seatBack" href="#school" class="back">← 자리 다시 고르기</a>
       </section>
+
+      <!-- 오른쪽 위: 미션 아이콘 (어느 화면에서든 진행도 확인) -->
+      <button
+        id="missionBtn"
+        class="ms-btn"
+        type="button"
+        aria-label="미션 보기"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="2.5" width="14" height="19" rx="1.5" />
+          <path d="M5 17.5h14" />
+          <path d="M8 6.5h5.5M8 9.5h3" />
+          <path d="M14.5 2.5h2.5v4.5h-2.5z" fill="#333" />
+        </svg>
+        <span id="missionBadge" class="ms-badge">0/8</span>
+      </button>
+
+      <!-- 미션 팝업: 바닥의 작은 책이 펼쳐지면 그 위로 빠져나옴 (mission.js) -->
+      <div id="mission" class="mission" aria-hidden="true">
+        <div class="ms-frame" role="dialog" aria-label="미션">
+          <span class="ms-label">MISSION</span>
+          <div class="ms-panel">
+            <h2>
+              <span class="ms-spark">✦</span>앗, 일기장이 텅 비었다!<span
+                class="ms-spark"
+                >✦</span
+              >
+            </h2>
+            <p class="ms-desc">흩어진 <b>일기 조각 8장</b>을 모아 주세요</p>
+
+            <div class="ms-goals">
+              <p class="ms-goal">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 11 12 3l9 8M5 10v10h14V10M10 20v-6h4v6" />
+                </svg>
+                <span>집</span><b id="missionHome">0/4</b>
+              </p>
+              <p class="ms-goal">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v5"
+                  />
+                </svg>
+                <span>학교</span><b id="missionSchool">0/4</b>
+              </p>
+            </div>
+
+            <p class="ms-tip">
+              자리에 앉아 <b>시간 막대를 끝까지</b> 당기면 조각을 얻어요
+            </p>
+            <button id="missionStart" class="ms-start" type="button">
+              일기 채우러 가기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="loader" class="loader" aria-label="불러오는 중">
+        <span class="ld-cloud c1"></span>
+        <span class="ld-cloud c2"></span>
+        <span class="ld-cloud c3"></span>
+
+        <img class="ld-gif" data-src="images/loading.gif" alt="" />
+
+        <div class="ld-bar">
+          <span id="ldClock" class="ld-clock">09:00</span>
+          <div class="ld-track"><span id="ldFill" class="ld-fill"></span></div>
+          <span id="ldPct" class="ld-pct">0%</span>
+        </div>
+        <p id="ldTip" class="ld-tip">의자 닦는 중…</p>
+      </div>
+
+      <!-- 로딩이 끝나면 하늘에서 떨어져 바닥에 놓이는 다이어리 (누르면 미션 팝업) -->
+      <button
+        id="dropDiary"
+        class="drop-diary"
+        type="button"
+        aria-label="다이어리 열기"
+      >
+        <span class="dd-shadow"></span>
+        <span class="dd-body">
+          <svg viewBox="0 0 135 120" aria-hidden="true">
+            <path
+              d="M121 23l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM11 79l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"
+              fill="#ffe27a"
+            />
+            <g transform="rotate(-9 67 62)">
+              <rect
+                x="37"
+                y="16"
+                width="78"
+                height="100"
+                rx="4"
+                fill="#cfcbc0"
+              />
+              <rect
+                x="31"
+                y="10"
+                width="78"
+                height="100"
+                rx="4"
+                fill="#a8895f"
+              />
+              <rect
+                x="34"
+                y="12"
+                width="73"
+                height="93"
+                rx="2"
+                fill="#d6bd95"
+              />
+              <rect x="37" y="104" width="70" height="3" fill="#f3ead6" />
+              <rect
+                x="50"
+                y="28"
+                width="44"
+                height="34"
+                rx="1"
+                fill="#f6f0e0"
+              />
+              <g
+                font-family="sans-serif"
+                font-weight="700"
+                fill="#5a6474"
+                text-anchor="middle"
+              >
+                <text x="72" y="42" font-size="8.5">MY SITTING</text>
+                <text x="72" y="54" font-size="10.5">DIARY</text>
+              </g>
+              <path
+                d="M25 22h11M25 31h11M25 40h11M25 49h11M25 58h11M25 67h11M25 76h11M25 85h11M25 94h11"
+                stroke="#474747"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+            </g>
+          </svg>
+        </span>
+        <span class="dd-hint">떨어진 일기장 줍기</span>
+      </button>
     </div>
 
+    <script src="diary-data.js"></script>
     <script src="script.js"></script>
+    <script src="mission.js"></script>
+    <script src="diary.js"></script>
+    <script src="guide.js"></script>
+    <script src="ending.js"></script>
+    <script src="loader.js"></script>
   </body>
 </html>

@@ -1,24 +1,25 @@
+/* ===== 글꼴: 둥근모꼴 (말풍선용) ===== */
+@font-face {
+  font-family: 'DungGeunMo';
+  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ===== 기본 ===== */
-*,
-*::before,
-*::after
-{ margin: 0; padding: 0; box-sizing: border-box; }
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-  margin: 0;
   height: 100vh;
-  background: #111;                 /* 게임 창 바깥 여백 색 */
   display: flex;
   justify-content: center;
   align-items: center;
+  background: #111;                  /* 게임 창 바깥 여백 색 */
   font-family: sans-serif;
   overflow: hidden;
 }
-
-img{
-  display: block;
-  max-width: 100%;
-}
+img { display: block; max-width: 100%; }
 
 /* ===== 게임 창: 화면 크기에 맞춰 16:9 유지 ===== */
 .game {
@@ -26,33 +27,21 @@ img{
   width: min(100vw, 100vh * 16 / 9);
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  container-type: inline-size;        /* 아래에서 cqw(게임 창 너비 기준 단위) 사용 */
+  container-type: inline-size;       /* cqw = 게임 창 너비의 1% */
 }
 
-/* ===== 장면 공통: 모두 겹쳐 두고 안 보이게 ===== */
+/* ===== 장면: 모두 겹쳐 두고, 주소(#home 등)에 맞는 장면만 보임 ===== */
 .scene {
   position: absolute;
   inset: 0;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.6s, visibility 0.6s;   /* 페이드 전환 */
+  transition: opacity 0.6s, visibility 0.6s;
 }
-
-/* 처음엔 시작화면만 보이기 */
-#start { opacity: 1; visibility: visible; }
-
-/* 주소 끝이 #home, #school, #seat 이 되면 그 장면이 보임 ← 이게 빠져 있었음 */
-.scene:target {
-  opacity: 1;
-  visibility: visible;
-  z-index: 10;
-}
-
-/* 다른 장면이 열려 있으면 시작화면 숨기기 */
-.game:has(.scene:target:not(#start)) #start {
-  opacity: 0;
-  visibility: hidden;
-}
+#start,
+.scene:target { opacity: 1; visibility: visible; }
+.scene:target { z-index: 10; }
+.game:has(.scene:target:not(#start)) #start { opacity: 0; visibility: hidden; }
 
 /* 장면 배경 그림: 창을 꽉 채움 */
 .bg {
@@ -63,47 +52,12 @@ img{
   object-fit: cover;
 }
 
-/* ===== 시작화면 레이어 위치 (일러스트 PDF 좌표를 %로 바꾼 값) ===== */
-.house  { left: 5.18%;  top: 18.44%; width: 21.27%; }
-.school { left: 65.90%; top: 19%; width: 32.60%; }
-.man    { left: 42.11%; top: 37.05%; width: 15.78%; }
-
-.building,
-.man {
-  position: absolute;
-}
-
-.building img {
-  display: block;
-  width: 100%;                      /* 그림이 <a> 크기에 꽉 맞게 */
-}
-
-.man { pointer-events: none; }      /* 캐릭터는 클릭 안 막도록 */
-
-/* ===== 건물 호버 효과: 살짝 커지고 빛나기 ===== */
-.building img {
-  transform-origin: center bottom;  /* 땅에 붙은 채로 커지게 */
-  transition: transform 0.25s, filter 0.25s;
-}
-
-.building:hover img {
-  transform: scale(1.06);
-  filter: brightness(1.08)
-          drop-shadow(0 0 12px rgba(255, 245, 170, 0.95))
-          drop-shadow(0 0 30px rgba(255, 230, 120, 0.7));
-}
-
-/* 누르는 순간 살짝 눌리는 느낌 */
-.building:active img {
-  transform: scale(1.02);
-}
-
-/* ===== 다음 장면 글자 / 돌아가기 버튼 ===== */
-/* 돌아가기 버튼 4개 공통: 시안 왼쪽 위 버튼 */
+/* ===== 돌아가기 버튼 (왼쪽 위) ===== */
 .back {
   position: absolute;
   left: 3.5%;
   top: 4.5%;
+  z-index: 5;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -116,48 +70,45 @@ img{
   font-weight: 700;
   font-size: clamp(12px, 1.4vw, 22px);
   border-radius: 999px;
-  box-shadow: 0 0.25cqw 0 #999;     /* 아래로 딱 떨어지는 회색 그림자 */
-  z-index: 5;
-  transition: transform 0.1s, box-shadow 0.1s;
+  box-shadow: 0 0.3cqw 0 #999;       /* 아래로 떨어지는 회색 두께 */
+  transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
 }
-.back:hover { background: #f4f4f4; }
-.back:active {                       /* 누르면 그림자만큼 쑥 내려감 */
-  transform: translateY(0.25cqw);
-  box-shadow: 0 0 0 #999;
-}
+.back:hover  { background: #ffe600; }
+.back:active { transform: translateY(0.25cqw); box-shadow: 0 0 0 #999; }
 
 /* =========================================================
-   강의실: 흰 의자 4개 (새 강의실 그림 1671×941 기준 좌표를 %로)
+   시작화면
    ========================================================= */
- .chair {
-  position: absolute;
-  cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-/* 새 강의실 그림(1671×941)에서 흰 의자 테두리선 끝까지 정확히 */
-.chair1 { left: 8.08%;  top: 44.10%; width: 4.43%; height: 4.04%; border-radius: 36% 36% 14% 14%; }
-.chair2 { left: 38.78%; top: 43.89%; width: 3.53%; height: 3.29%; border-radius: 34% 34% 14% 14%; }
-.chair3 { left: 49.61%; top: 48.35%; width: 3.95%; height: 3.93%; border-radius: 40% 40% 22% 22%; }
-.chair4 { left: 33.27%; top: 56.54%; width: 5.98%; height: 7%; border-radius: 34% 34% 22% 22%; }
+.building,
+.man   { position: absolute; }
+.house  { left: 4.9%;   top: 17.4%;  width: 21.27%; }
+.school { left: 65.90%; top: 18%;    width: 32.60%; }
+.man    { left: 42.11%; top: 37.05%; width: 15.78%; pointer-events: none; }
 
-/* 마우스를 올리면 의자가 노랗게 빛남 */
-.chair:hover {
-  background: rgba(255, 235, 130, 0.45);
-  box-shadow: 0 0 12px 4px rgba(255, 240, 160, 0.95),
-              0 0 32px 10px rgba(255, 220, 100, 0.6);
-  transform: translateY(-4%);
+/* 건물: 호버하면 땅에 붙은 채로 살짝 커지고 빛남 */
+.building img {
+  width: 100%;
+  transform-origin: center bottom;
+  transition: transform 0.25s, filter 0.25s;
 }
+.building:hover img {
+  transform: scale(1.06);
+  filter: brightness(1.08)
+          drop-shadow(0 0 12px rgba(255, 245, 170, 0.95))
+          drop-shadow(0 0 30px rgba(255, 230, 120, 0.7));
+}
+.building:active img { transform: scale(1.02); }
 
-/* 의자 위에 뜨는 "N번 자리" 말풍선 */
-.chair::after {
-  content: attr(aria-label);
+/* 건물 위 말풍선 */
+.building .tag {
   position: absolute;
   left: 50%;
-  bottom: 120%;
+  bottom: calc(100% + 0.8cqw);
   transform: translateX(-50%);
   padding: 0.3em 0.8em;
   background: #fff;
   color: #333;
+  font-family: 'Noto Sans KR', sans-serif;
   font-size: clamp(10px, 1.1cqw, 18px);
   font-weight: bold;
   white-space: nowrap;
@@ -167,36 +118,218 @@ img{
   pointer-events: none;
   transition: opacity 0.2s;
 }
+.building .tag small { display: none; }   /* HOME / SCHOOL 영어는 숨김 */
+.building:hover .tag { opacity: 1; }
+
+/* 제목 묶음 (위 가운데) */
+.start-title {
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: 'Noto Sans KR', sans-serif;
+  color: #fff;
+}
+/* 타이틀 이미지 */
+.top-title {
+  width: 20cqw;
+  margin-top: 0;
+  filter: drop-shadow(0 0.2cqw 0.3cqw rgba(0, 40, 100, 0.555));
+}
+
+/* 부제목: 얇은 선 사이의 넓은 자간 흰 글자 */
+.st-label {
+  margin-top: 0.6cqw;
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.72cqw;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;             /* 자간 때문에 오른쪽으로 쏠리는 것 보정 */
+  color: #fff;
+  text-shadow: 0 0.1cqw 0.4cqw rgba(0, 40, 100, 0.45);
+}
+.st-label::before,
+.st-label::after {
+  content: '';
+  width: 2.4cqw;
+  height: 0.1cqw;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9));
+}
+.st-label::after { transform: scaleX(-1); margin-right: 0.42em; }
+
+/* 집 · 학교 선택 안내: 칸 없이 글자만 + 양쪽 건물을 가리키는 화살표 + 밝아졌다 어두워졌다 */
+.st-guide {
+  margin-top: 0.7cqw;
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+  font-size: 1.05cqw;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 0.08cqw 0.3cqw rgba(0, 40, 100, 0.55);
+  animation: guideBlink 2s ease-in-out infinite;
+  transition: opacity 0.25s;
+}
+.st-guide b { font-weight: 800; color: #fff; }      /* '집' '학교'는 굵게만 */
+.st-arrow { display: none; }          /* 예전 ▶ 는 숨기고 양쪽 화살표로 */
+.st-guide::before,
+.st-guide::after {
+  content: '◀';
+  font-size: 0.6cqw;
+  color: #fff;
+  animation: guideLeft 0.8s ease-in-out infinite alternate;
+}
+.st-guide::after { content: '▶'; animation-name: guideRight; }
+@keyframes guideLeft  { to { transform: translateX(-0.35cqw); } }   /* 왼쪽 집 쪽으로 콕콕 */
+@keyframes guideRight { to { transform: translateX(0.35cqw); } }    /* 오른쪽 학교 쪽으로 콕콕 */
+@keyframes guideBlink {
+  0%, 100% {
+    opacity: 1;
+    text-shadow: 0 0 0.8cqw rgba(255, 255, 255, 1), 0 0 1.6cqw rgba(255, 255, 255, 0.7), 0 0.08cqw 0.3cqw rgba(0, 40, 100, 0.55);
+  }
+  50% {
+    opacity: 0.06;                    /* 거의 안 보일 만큼 사라짐 */
+    text-shadow: 0 0.08cqw 0.3cqw rgba(0, 40, 100, 0.55);
+  }
+}
+/* 집 · 학교에 마우스를 올리면 안내 문구는 사라짐 */
+#start:has(.building:hover) .st-guide { animation: none; opacity: 0; }
+
+/* 캐릭터 말풍선: 매트한 흰 클레이 */
+.man-say {
+  position: absolute;
+  bottom: 53%;                       /* 노란 머리 위 */
+  left: 57%;                         /* 기본: 학교 쪽 */
+  z-index: 3;
+  max-width: 15cqw;
+  padding: 0.9cqw 1cqw;
+  border-radius: 1.2cqw;
+  font-family: 'DungGeunMo', sans-serif;
+  font-size: 1.2cqw;
+  line-height: 1.5;
+  word-break: keep-all;
+  color: #2e3038;
+  pointer-events: none;
+  transform-origin: left bottom;
+  background: linear-gradient(180deg, #fff 0%, #f2f3f6 45%, #dfe2e8 100%);
+  box-shadow:
+    inset 0 0.22cqw 0.3cqw #fff,
+    inset 0 -0.4cqw 0.65cqw rgba(130, 140, 165, 0.38),
+    inset 0.22cqw 0 0.45cqw rgba(255, 255, 255, 0.8),
+    inset -0.22cqw 0 0.45cqw rgba(130, 140, 165, 0.18);
+  filter: drop-shadow(0 0.15cqw 0.3cqw rgba(60, 75, 105, 0.12))   /* 몸통+꼬리 전체에 그림자 */
+          drop-shadow(0 1.2cqw 0.9cqw rgba(60, 80, 115, 0.22));
+}
+.man-say::after {                    /* 아래쪽 휘어진 꼬리 */
+  content: '';
+  position: absolute;
+  top: calc(100% - 0.12cqw);
+  left: 0.9cqw;
+  width: 2cqw;
+  height: 1.5cqw;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d6dae2'/%3E%3Cstop offset='1' stop-color='%23c9ced8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M15 0 Q14 55 0 100 Q50 75 100 0Z' fill='url(%23g)'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+/* 집 쪽: 왼쪽에 뜨고 꼬리 좌우 뒤집기 */
+.man-say.to-house        { left: auto; right: 57%; transform-origin: right bottom; }
+.man-say.to-house::after { left: auto; right: 0.9cqw; transform: scaleX(-1); }
+
+.man-say.pop     { animation: manSayPop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.man-say.is-idle { display: none; }
+@keyframes manSayPop {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* 끝없이 흘러가는 구름 */
+.clouds {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  display: flex;
+  pointer-events: none;
+  animation: cloudDrift 300s linear infinite;
+}
+.clouds img { width: 50%; height: 100%; max-width: none; object-fit: cover; }
+@keyframes cloudDrift {
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(0); }
+}
+
+/* =========================================================
+   강의실: 흰 의자 4개 (강의실 그림 1671×941 기준 %)
+   ========================================================= */
+.chair {
+  position: absolute;
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.chair1 { left: 8.08%;  top: 44.10%; width: 4.43%; height: 4.04%; border-radius: 36% 36% 14% 14%; }
+.chair2 { left: 38.78%; top: 43.89%; width: 3.53%; height: 3.29%; border-radius: 34% 34% 14% 14%; }
+.chair3 { left: 49.61%; top: 48.35%; width: 3.95%; height: 3.93%; border-radius: 40% 40% 22% 22%; }
+.chair4 { left: 33.27%; top: 56.54%; width: 5.98%; height: 7%;    border-radius: 34% 34% 22% 22%; }
+.chair:hover {
+  background: rgba(255, 235, 130, 0.45);
+  box-shadow: 0 0 12px 4px rgba(255, 240, 160, 0.95),
+              0 0 32px 10px rgba(255, 220, 100, 0.6);
+  transform: translateY(-4%);
+}
+.chair::after {                      /* 의자 위 자리 이름 */
+  content: attr(aria-label);
+  position: absolute;
+  left: 50%;
+  bottom: 120%;
+  transform: translateX(-50%);
+  padding: 0.3em 0.8em;
+  font-size: clamp(10px, 1.1cqw, 18px);
+  font-weight: bold;
+  white-space: nowrap;
+  border-radius: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
 .chair:hover::after { opacity: 1; }
 
+/* =========================================================
+   자리 장면 (#seat): 배치만 (색·질감은 classroom.css / home.css)
+   ========================================================= */
 .seat-bg {
   filter: blur(8px) brightness(1.05);
   transform: scale(1.08);            /* 흐림 때문에 생기는 가장자리 틈 감추기 */
 }
-
 .seat-label {
   position: absolute;
   top: 4%;
   left: 50%;
   transform: translateX(-50%);
   padding: 0.4em 1.2em;
-  background: rgba(255, 255, 255, 0.75);
   border-radius: 30px;
   font-weight: bold;
-  color: #333;
   font-size: 1.6cqw;
 }
-
 .pose {
   position: absolute;
   left: 50%;
-  top: 12%;
+  top: 15%;
   height: 62%;
   transform: translateX(-50%);
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.2));
 }
 
-/* 아래쪽 반투명 바 */
+/* 아래쪽 시간 바 */
 .timebar {
   position: absolute;
   left: 50%;
@@ -207,95 +340,81 @@ img{
   align-items: center;
   gap: 3cqw;
   padding: 1.2cqw 2.4cqw;
-  background: rgba(40, 50, 75, 0.3);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 1.4cqw;
   color: #fff;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
 /* 시계 */
 .clock {
+  min-width: 11cqw;
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: bold;
   white-space: nowrap;
-  min-width: 11cqw;
 }
-.clock span  { font-size: 4.2cqw; line-height: 1; }
-.clock small { font-size: 1cqw; margin-left: 0.3cqw; }
-.clock em {
+.clock span { font-size: 4.2cqw; line-height: 1; }
+.clock em {                          /* '수업/과제 시작·끝나는 시간' */
   display: block;
-  font-family: sans-serif;
+  min-height: 1.4em;                 /* 글자가 사라져도 바 높이 유지 */
+  margin-top: 0.3cqw;
+  font-family: 'Noto Sans KR', sans-serif;
   font-style: normal;
-  font-size: 1cqw;
+  font-weight: 500;
+  font-size: 0.95cqw;
   opacity: 0.9;
 }
 
 /* 프리셋 버튼 + 위로 열리는 목록 */
 .preset { position: relative; }
-
 .preset-btn {
   padding: 0.9cqw 1.8cqw;
   font-size: 1.1cqw;
   font-weight: bold;
   letter-spacing: 0.05em;
   color: #fff;
-  background: rgba(255, 255, 255, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 0.8cqw;
   cursor: pointer;
   text-shadow: inherit;
 }
-.preset-btn:hover { background: rgba(255, 255, 255, 0.4); }
-.preset-btn .arrow { display: inline-block; margin-left: 0.6cqw; transition: transform 0.2s; }
+.preset-btn .arrow      { display: inline-block; margin-left: 0.6cqw; transition: transform 0.2s; }
 .preset-btn.open .arrow { transform: rotate(180deg); }
 
 .preset-list {
-  list-style: none;
   position: absolute;
-  bottom: calc(100% + 0.8cqw);
   left: 0;
+  bottom: calc(100% + 0.8cqw);
   width: 100%;
   padding: 0.4cqw;
-  background: rgba(255, 255, 255, 0.92);
+  list-style: none;
   border-radius: 0.8cqw;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   opacity: 0;
   visibility: hidden;
   transform: translateY(6px);
   transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
 }
 .preset-list.open { opacity: 1; visibility: visible; transform: none; }
-
 .preset-list button {
   display: block;
   width: 100%;
   padding: 0.45cqw 0;
   font-size: 1cqw;
-  color: #333;
   background: none;
   border: 0;
   border-radius: 0.5cqw;
   cursor: pointer;
 }
-.preset-list button:hover  { background: #ffe14d; }
-.preset-list button.active { background: #333; color: #fff; }
 
 /* 시간 막대 */
 .slider-wrap {
   position: relative;
   flex: 1;
-  padding-bottom: 1.8cqw;           /* 눈금 글자 자리 */
+  padding-bottom: 1.8cqw;            /* 눈금 글자 자리 */
 }
 .slider-wrap label {
   display: block;
+  margin-bottom: 0.6cqw;
   font-size: 1cqw;
   font-weight: bold;
   letter-spacing: 0.1em;
-  margin-bottom: 0.6cqw;
 }
-
 #timeSlider {
   -webkit-appearance: none;
   appearance: none;
@@ -303,8 +422,7 @@ img{
   height: 0.5cqw;
   min-height: 5px;
   border-radius: 99px;
-  background: linear-gradient(to right,
-    #51b333, #f5e328, #f08218, #e71f19);
+  background: linear-gradient(to right, #51b333, #f5e328, #f08218, #e71f19);
   outline: none;
   cursor: pointer;
 }
@@ -315,21 +433,15 @@ img{
   min-width: 16px;
   min-height: 16px;
   border-radius: 50%;
-  background: #fff;
-  border: 3px solid rgba(0, 0, 0, 0.15);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   cursor: grab;
 }
-#timeSlider:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.1); }
 #timeSlider::-moz-range-thumb {
   width: 2cqw;
   height: 2cqw;
   border-radius: 50%;
-  background: #fff;
-  border: 3px solid rgba(0, 0, 0, 0.15);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   cursor: grab;
 }
+#timeSlider:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.1); }
 
 /* 15분 눈금 글자 (손잡이 반지름만큼 양끝을 안쪽으로) */
 .ticks {
@@ -345,114 +457,4 @@ img{
   font-size: 0.9cqw;
   opacity: 0.85;
   white-space: nowrap;
-}
-
-/* ===== 시작화면: 건물에 마우스를 올리면 뜨는 말풍선 ===== */
-.building .tag {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 1.2cqw);       /* 건물 위, 꼬리 공간만큼 띄움 */
-  transform: translate(-50%, 8px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35cqw;
-  padding: 0.8cqw 2.4cqw 0.9cqw;
-  background: rgba(240, 247, 252, 0.88);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 1cqw;
-  box-shadow: 0 4px 14px rgba(20, 50, 80, 0.15);
-  font-family: 'Noto Sans KR', sans-serif;
-  color: #1f3550;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s, transform 0.25s;
-}
-
-/* 영어 작은 글자 (HOME / SCHOOL) */
-.building .tag small {
-  font-size: 0.85cqw;
-  font-weight: 700;
-  margin-right: -0.3em;              /* 글자 간격 때문에 오른쪽으로 쏠리는 것 보정 */
-}
-
-/* 한글 굵은 글자 */
-.building .tag b {
-  font-size: 1.5cqw;
-  font-weight: 700;
-}
-
-/* 아래쪽 꼬리(▼) */
-.building .tag::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  transform: translateX(-50%);
-  border: 0.55cqw solid transparent;
-  border-top-color: rgba(240, 247, 252, 0.88);
-  border-bottom: 0;
-}
-
-/* 호버하면 살짝 올라오면서 나타남 */
-.building:hover .tag {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-/* ===== 시작화면 제목 (화면 아래 가운데) ===== */
-.start-title {
-  position: absolute;
-  left: 50%;
-  top: 78.2%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  white-space: nowrap;
-  pointer-events: none;              /* 캐릭터·건물 클릭 방해 안 하게 */
-  font-family: 'Noto Sans KR', sans-serif;
-  color: #fff;
-}
-
-/* 노란 영어 작은 글자 */
-.st-label {
-  font-family: Consolas, 'Courier New', monospace;
-  font-size: 1.05cqw;
-  font-weight: 700;
-  letter-spacing: 0.17em;
-  margin-right: -0.17em;             /* 글자 간격 때문에 오른쪽으로 쏠리는 것 보정 */
-  color: #f5d63a;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-
-/* 큰 제목 */
-.st-main {
-  margin-top: 0.9cqw;
-  font-size: 3.2cqw;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-  text-shadow: 0 0.25cqw 0.6cqw rgba(0, 0, 0, 0.55);
-}
-
-/* 안내 문구 */
-.st-guide {
-  margin-top: 1.6cqw;
-  font-size: 1.35cqw;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-}
-
-/* ▶ 깜빡임 */
-.st-arrow {
-  display: inline-block;
-  margin-right: 0.1em;
-  animation: arrowBlink 1s ease-in-out infinite;
-}
-@keyframes arrowBlink {
-  50% { opacity: 0.2; }
 }
