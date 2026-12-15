@@ -39,7 +39,7 @@
 .guide-btn:active { transform: translateY(0.25cqw); box-shadow: 0 0 0 #999; }
 
 /* ----- 튜토리얼 창: 흰 바탕 · 4장 넘기기 ----- */
-.guide {
+#guide {
   position: absolute;
   inset: 0;
   z-index: 110;
@@ -54,8 +54,8 @@
   font-family: 'Noto Sans KR', sans-serif;
   color: #1f2333;
 }
-.guide.open { opacity: 1; visibility: visible; }
-.guide.closing { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
+#guide.open { opacity: 1; visibility: visible; }
+#guide.closing { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
 
 .gd-card {
   position: relative;
