@@ -1,13 +1,52 @@
 /* =========================================================
    엔딩 장면
    일기장의 마지막 장 칸을 누르면 (8장을 다 모았을 때)
-   화면이 하얗게 번지며 #ending 으로 → 맑은 낮이 노을을 지나 밤으로 저묾
-   → 앉아 있던 졸라맨이 일어나 기지개 + 말풍선 → 오른쪽 아래 버튼
+   화면이 하얗게 번지며 #ending 으로 → 엔딩 영상 (강의실 → 방, 일어나 기지개)
+   → 영상이 끝나면 마지막 장면에 멈추고 크레딧이 천천히 올라감
+   → 크레딧이 끝나면 오른쪽 아래 버튼
    ========================================================= */
 
-/* 말풍선 문구 (자유롭게 고쳐도 돼요) */
-const ENDING_SAY_UP = "으아… 허리야…"; // 일어나는 순간
-const ENDING_SAY_STAND = "내 엉덩이 살아있나?"; // 완전히 일어선 순간
+const ENDING_VIDEO = "video/ending.mp4"; // 엔딩 영상 파일
+
+/* 말풍선 문구와 나오는 때 (영상 시작부터 몇 초 뒤) — 자유롭게 고쳐도 돼요 */
+const ENDING_SAY_UP = "으아… 허리야…"; // 의자에서 일어날 때
+const ENDING_SAY_STAND = "드디어 서보네"; // 일어서서 기지개 켤 때 (끝까지 남음)
+const ENDING_SAY_UP_AT = 7.4;
+const ENDING_SAY_STAND_AT = 8.8;
+
+/* 크레딧 (줄마다 한 줄씩 — 자유롭게 고쳐도 돼요)
+   '# '  로 시작 : 큰 제목
+   '## ' 로 시작 : 작은 소제목 (역할)
+   빈 줄        : 띄우기
+   나머지       : 보통 글
+   맨 마지막 줄은 화면 가운데에 멈춰서 남아요 */
+const ENDING_CREDITS = `
+# SITTING MAN
+THE WAY I SIT
+
+## 기획 · 디자인 · 개발
+박유민
+
+## 소속
+상명대학교 디자인대학 커뮤니케이션디자인학과
+
+## 영상 · 이미지 생성 · 코드 작성
+Claude · ChatGPT · Gemini
+
+## 효과음 · 배경음
+Pixabay
+
+## 함께 쓴 도구
+Figma · Claude · Adobe Illustrator · Adobe Photoshop
+
+
+
+오늘도 오래 앉아 있었던 당신에게
+
+# THANK YOU FOR PLAYING
+`;
+
+const ENDING_CREDITS_SPEED = 11; // 화면 높이만큼 올라가는 데 걸리는 시간 (초) — 클수록 천천히
 
 (() => {
   const game = document.querySelector(".game");
@@ -18,35 +57,9 @@ const ENDING_SAY_STAND = "내 엉덩이 살아있나?"; // 완전히 일어선 �
   scene.id = "ending";
   scene.className = "scene end";
   scene.innerHTML = `
-    <div class="end-sky day"></div>
-    <div class="end-sky sunset"></div>
-    <div class="end-sunbox"><div class="end-sun"></div></div>
-    <div class="end-sky night"></div>
-    <div class="end-stars"></div>
-    <i class="end-shoot"></i>
-    <div class="end-moon"></div>
-    <div class="end-clouds">
-      <i class="end-cloud c1"></i><i class="end-cloud c2"></i><i class="end-cloud c3"></i><i class="end-cloud c4"></i>
-    </div>
-    <div class="end-horizon"></div>
-    <div class="end-land day">
-      <i class="end-hill h1"></i><i class="end-hill h2"></i><i class="end-hill h3"></i>
-      <div class="end-ground"></div>
-    </div>
-    <div class="end-land night">
-      <i class="end-hill h1"></i><i class="end-hill h2"></i><i class="end-hill h3"></i>
-      <div class="end-ground"></div>
-    </div>
-    <div class="end-glow"></div>
-    <div class="end-flies"></div>
-    <div class="end-man">
-      <i class="end-sprite"></i>
-      <img class="end-chair" src="images/end_chair.webp" alt="" />
-      <img class="end-body" src="images/end_man.webp" alt="" />
-      <span class="end-yay"><i></i><i></i><i></i></span>
-      <p class="end-say"></p>
-    </div>
-    <div class="end-vignette"></div>
+    <video class="end-video" src="${ENDING_VIDEO}" playsinline preload="auto"></video>
+    <div class="end-talk"><p class="end-say"></p></div>
+    <div class="end-credits"><div class="end-roll"></div></div>
     <div class="end-btns">
       <button class="end-replay" type="button">처음부터 다시 하기</button>
       <button class="end-diary" type="button">일기장 보기</button>
@@ -59,128 +72,153 @@ const ENDING_SAY_STAND = "내 엉덩이 살아있나?"; // 완전히 일어선 �
   game.appendChild(flash);
 
   const $ = (s) => scene.querySelector(s);
-  const man = $(".end-man"),
-    sprite = $(".end-sprite"),
-    body = $(".end-body"),
+  const video = $(".end-video"); // 영상 속 소리도 함께 (배경음악은 그 아래 그대로)
+  const soundOff = () => !!(window.Bgm && Bgm.isMuted()); // 오른쪽 위 🔊 버튼을 따라감
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (e.target.closest(".bgm-btn"))
+        setTimeout(() => {
+          video.muted = soundOff();
+        }, 0);
+    },
+    true,
+  );
+  const talkBox = $(".end-talk"),
     say = $(".end-say");
+  let said = 0; // 0: 아직 · 1: 일어날 때 말함 · 2: 기지개 때 말함
   function talk(text) {
     // 말풍선 글을 바꾸고 톡 튀어나오게
     say.textContent = text;
-    man.classList.remove("talk");
+    talkBox.classList.remove("talk");
     void say.offsetWidth;
-    man.classList.add("talk");
+    talkBox.classList.add("talk");
   }
-  const rand = (a, b) => a + Math.random() * (b - a);
-
-  // 별 뿌리기
-  for (let i = 0; i < 60; i++) {
-    const s = document.createElement("i");
-    s.style.left = rand(0, 100).toFixed(1) + "%";
-    s.style.top = rand(0, 95).toFixed(1) + "%";
-    s.style.setProperty("--d", rand(0, 3).toFixed(2) + "s");
-    if (Math.random() < 0.2) s.style.transform = "scale(1.7)";
-    $(".end-stars").appendChild(s);
-  }
-  // 반딧불 (들판 위를 둥둥)
-  for (let i = 0; i < 14; i++) {
-    const f = document.createElement("i");
-    f.style.left = rand(5, 95).toFixed(1) + "%";
-    f.style.top = rand(20, 90).toFixed(1) + "%";
-    f.style.setProperty("--x", rand(-3, 3).toFixed(1) + "cqw");
-    f.style.setProperty("--y", rand(-2.5, 1).toFixed(1) + "cqw");
-    f.style.setProperty("--s", rand(3, 6).toFixed(1) + "s");
-    f.style.setProperty("--d", rand(0, 3).toFixed(2) + "s");
-    $(".end-flies").appendChild(f);
-  }
-
-  // 그림 미리 불러오기
-  [
-    "images/ending_stand.webp",
-    "images/end_chair.webp",
-    "images/end_man.webp",
-  ].forEach((src) => {
-    new Image().src = src;
+  video.addEventListener("timeupdate", () => {
+    // 영상 시간에 맞춰 말풍선
+    const t = video.currentTime;
+    if (said < 1 && t >= ENDING_SAY_UP_AT) {
+      said = 1;
+      talk(ENDING_SAY_UP);
+    }
+    if (said < 2 && t >= ENDING_SAY_STAND_AT) {
+      said = 2;
+      talk(ENDING_SAY_STAND);
+    }
   });
 
-  /* ----- 시간 흐름 (건너뛰기를 누르면 바로 끝 장면으로) ----- */
-  const SKY = 11000; // CSS 의 --t 와 같게 (낮 → 밤)
-  let run = 0;
-  let anims = [];
-  const wait = (ms, id) =>
-    new Promise((ok, no) =>
-      setTimeout(() => (id === run ? ok() : no("skip")), ms),
+  /* ----- 크레딧 만들기 ----- */
+  const credits = $(".end-credits"),
+    roll = $(".end-roll");
+  ENDING_CREDITS.trim()
+    .split("\n")
+    .forEach((line) => {
+      const el = document.createElement("p");
+      const t = line.trim();
+      if (t.startsWith("## ")) {
+        el.className = "cr-role";
+        el.textContent = t.slice(3);
+      } else if (t.startsWith("# ")) {
+        el.className = "cr-title";
+        el.textContent = t.slice(2);
+      } else if (!t) {
+        el.className = "cr-gap";
+      } else {
+        el.className = "cr-name";
+        el.textContent = t;
+      }
+      roll.appendChild(el);
+    });
+  let rollAnim = null;
+  function rollEnd() {
+    // 마지막 줄이 화면 가운데에 오는 위치
+    const H = credits.clientHeight,
+      last = roll.lastElementChild;
+    return -(H / 2 + last.offsetTop + last.offsetHeight / 2);
+  }
+  function startCredits(id) {
+    scene.classList.add("credits");
+    const to = rollEnd(),
+      H = credits.clientHeight;
+    rollAnim = roll.animate(
+      [{ transform: "translateY(0)" }, { transform: `translateY(${to}px)` }],
+      {
+        duration: (-to / H) * ENDING_CREDITS_SPEED * 1000,
+        easing: "cubic-bezier(0.2, 0, 0.4, 1)",
+        fill: "forwards",
+      },
     );
-  const keep = (a) => (anims.push(a), a);
+    rollAnim.finished
+      .then(() => {
+        if (id === runId) showButtons();
+      })
+      .catch(() => {});
+  }
+  function showButtons() {
+    playing = false;
+    scene.classList.add("done");
+  }
+
+  /* ----- 영상 재생 (건너뛰기를 누르면 바로 마지막 장면으로) ----- */
+  let playing = false,
+    runId = 0;
 
   function resetScene() {
-    anims.forEach((a) => a.cancel());
-    anims = [];
-    scene.classList.remove("play", "done");
-    man.classList.remove("split", "yay", "talk");
-    sprite.style.backgroundPosition = "0 0";
-    void scene.offsetWidth; // 애니메이션 처음부터 다시
-  }
-
-  function standUp() {
-    // 16장면을 차례로 (한 장면 0.15초)
-    return keep(
-      sprite.animate(
-        [{ backgroundPosition: "0% 0" }, { backgroundPosition: "100% 0" }],
-        { duration: 2400, easing: "steps(16, jump-none)", fill: "forwards" },
-      ),
-    ).finished;
-  }
-
-  function stretch() {
-    // 사람만 위로 쭉 늘였다가 돌아오기 (두 번)
-    man.classList.add("split", "yay");
-    talk(ENDING_SAY_STAND);
-    return keep(
-      body.animate(
-        [
-          { transform: "none" },
-          { transform: "scale(0.97, 1.12)", offset: 0.35 },
-          { transform: "scale(0.97, 1.12)", offset: 0.6 },
-          { transform: "scale(1.03, 0.96)", offset: 0.8 },
-          { transform: "none" },
-        ],
-        { duration: 1400, iterations: 2, easing: "ease-in-out" },
-      ),
-    ).finished;
-  }
-
-  async function play() {
-    const id = ++run;
-    resetScene();
-    scene.classList.add("play");
+    playing = false;
+    video.pause();
     try {
-      await wait(SKY - 800, id); // 낮 → 노을 → 밤이 되는 동안 앉아 있음
-      talk(ENDING_SAY_UP); // 일어나는 순간
-      await standUp();
-      await wait(250, id);
-      await stretch(); // 기지개 + 말풍선
-      await wait(600, id);
-      finish();
-    } catch (e) {
-      /* 건너뛰기 */
+      video.currentTime = 0;
+    } catch (e) {}
+    scene.classList.remove("play", "done", "credits");
+    runId++;
+    if (rollAnim) {
+      rollAnim.cancel();
+      rollAnim = null;
+    }
+    said = 0;
+    talkBox.classList.remove("talk");
+  }
+
+  function play() {
+    resetScene();
+    playing = true;
+    scene.classList.add("play");
+    video.muted = soundOff();
+    video.play().catch(() => {
+      // 소리 때문에 막히면 소리 없이라도 재생
+      video.muted = true;
+      video.play().catch(() => finish()); // 그래도 막히면 바로 끝 장면
+    });
+  }
+
+  function lastFrame() {
+    // 영상의 마지막 화면에 멈춤
+    video.pause();
+    if (video.duration && video.currentTime < video.duration - 0.1) {
+      try {
+        video.currentTime = video.duration - 0.05;
+      } catch (e) {}
     }
   }
 
   function finish() {
-    // 끝 장면: 밤 · 일어선 졸라맨 · 말풍선 · 버튼
-    run++;
-    anims.forEach((a) => {
-      if (a.playState !== "finished") a.finish();
-    });
-    scene.classList.add("play", "done");
-    scene.getAnimations({ subtree: true }).forEach((a) => {
-      // 하늘 · 땅 저무는 애니메이션은 끝으로
-      if (a.effect && a.effect.getTiming().iterations !== Infinity) a.finish();
-    });
-    man.classList.add("split", "talk");
-    man.classList.remove("yay");
-    say.textContent = ENDING_SAY_STAND;
+    // 건너뛰기: 마지막 화면 + 크레딧 끝 + 버튼
+    lastFrame();
+    scene.classList.add("play");
+    if (!scene.classList.contains("credits")) startCredits(runId);
+    if (rollAnim) rollAnim.finish();
+    showButtons();
   }
+
+  video.addEventListener("ended", () => {
+    // 영상이 끝나면 잠깐 뒤 크레딧
+    if (!playing) return;
+    lastFrame();
+    const id = runId;
+    setTimeout(() => {
+      if (id === runId && playing) startCredits(id);
+    }, 800);
+  });
 
   /* ----- 하얗게 번지며 시작 ----- */
   async function start(x, y) {
@@ -255,9 +293,6 @@ const ENDING_SAY_STAND = "내 엉덩이 살아있나?"; // 완전히 일어선 �
 
   // 엔딩이 아닌 장면으로 가면 멈춤
   window.addEventListener("hashchange", () => {
-    if (location.hash !== "#ending") {
-      run++;
-      resetScene();
-    }
+    if (location.hash !== "#ending") resetScene();
   });
 })();

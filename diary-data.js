@@ -259,8 +259,10 @@ const DIARY_PIECES = [
 const DIARY_EPILOGUE = {
   title: "관찰을 마치며",
   body: [
+    "&nbsp;",
     "매일같이 앉아 있던 의자,",
     "그 위에서 보낸 수많은 시간들.",
+    "&nbsp;",
     "당연하게만 생각했던 나의 앉는 모습은",
     "생각보다 다양한 이야기를 담고 있었다.",
     "&nbsp;",
