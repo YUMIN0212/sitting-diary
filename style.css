@@ -161,12 +161,6 @@ img {
 .building:is(.tap, :focus-visible, :hover:where(:not(.touch *))) .tag {
   opacity: 1;
 }
-/* 마우스가 없는 기기(폰·태블릿): 호버가 없으니 말풍선을 늘 보여 줌 */
-@media (hover: none) {
-  .building .tag {
-    opacity: 1;
-  }
-}
 
 /* 제목 묶음 (위 가운데) */
 .start-title {

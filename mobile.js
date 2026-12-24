@@ -5,7 +5,6 @@
       → 폰에서 한 번 누른 버튼이 계속 노랗게 남아 있는 문제도 없음)
    - 누르면 다른 화면으로 넘어가는 것(건물 · 의자 · 폴더 · 일기장)은
      효과를 0.35초 보여 준 뒤 넘어감
-   - 가운데 크게 띄운 보고서 · GIF 상자는 바깥을 탭하면 닫힘
    - 시간 막대가 얇아서 손가락으로 잡기 어려우니, 막대 둘레를 눌러도 움직이게
    ========================================================= */
 (() => {
@@ -42,22 +41,7 @@
     (e) => {
       if (!touch.matches || !(e.target instanceof Element)) return;
 
-      // 1) 보고서 · GIF 상자가 열려 있으면: 바깥을 탭했을 때 먼저 닫기
-      for (const [box, btn] of [
-        [document.querySelector("#seat .info"), document.getElementById("dockInfo")],
-        [document.querySelector("#seat .gif-box"), document.getElementById("dockGif")],
-      ]) {
-        if (!box?.classList.contains("open") || box.contains(e.target) || btn.contains(e.target)) continue;
-        btn.click(); // 닫기
-        if (!e.target.closest(".dock-btn")) {
-          // 다른 아이콘을 누른 게 아니면 여기서 끝 (뒤에 있는 것까지 눌리지 않게)
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          return;
-        }
-      }
-
-      // 2) 화면이 바뀌는 것: 효과를 보여 준 뒤 원래 클릭을 다시 실행
+      // 화면이 바뀌는 것: 효과를 보여 준 뒤 원래 클릭을 다시 실행
       const el = e.target.closest(NAV);
       if (!el || el === replaying) return;
       e.preventDefault();
