@@ -4,15 +4,16 @@
    화면이 하얗게 번지며 #ending 으로 → 엔딩 영상 (강의실 → 방, 일어나 기지개)
    → 영상이 끝나면 마지막 장면에 멈추고 크레딧이 천천히 올라감
    → 크레딧이 끝나면 오른쪽 아래 버튼
+   (diary.js · bgm.js 다음에 불러옴)
    ========================================================= */
 
 const ENDING_VIDEO = "video/ending.mp4"; // 엔딩 영상 파일
 
 /* 말풍선 문구와 나오는 때 (영상 시작부터 몇 초 뒤) — 자유롭게 고쳐도 돼요 */
-const ENDING_SAY_UP = "으아… 허리야…"; // 의자에서 일어날 때
-const ENDING_SAY_STAND = "드디어 서보네"; // 일어서서 기지개 켤 때 (끝까지 남음)
-const ENDING_SAY_UP_AT = 7.4;
-const ENDING_SAY_STAND_AT = 8.8;
+const ENDING_SAYS = [
+  { at: 7.4, text: "으아… 허리야…" }, // 의자에서 일어날 때
+  { at: 8.8, text: "드디어 서보네" }, // 일어서서 기지개 켤 때 (끝까지 남음)
+];
 
 /* 크레딧 (줄마다 한 줄씩 — 자유롭게 고쳐도 돼요)
    '# '  로 시작 : 큰 제목
@@ -58,8 +59,8 @@ const ENDING_CREDITS_SPEED = 11; // 화면 높이만큼 올라가는 데 걸리�
   scene.className = "scene end";
   scene.innerHTML = `
     <video class="end-video" src="${ENDING_VIDEO}" playsinline preload="auto"></video>
-    <div class="end-talk"><p class="end-say"></p></div>
-    <div class="end-credits"><div class="end-roll"></div></div>
+    <div class="end-talk"><p class="end-say" role="status"></p></div>
+    <div class="end-credits" aria-hidden="true"><div class="end-roll"></div></div>
     <div class="end-btns">
       <button class="end-replay" type="button">처음부터 다시 하기</button>
       <button class="end-diary" type="button">일기장 보기</button>
@@ -73,109 +74,87 @@ const ENDING_CREDITS_SPEED = 11; // 화면 높이만큼 올라가는 데 걸리�
 
   const $ = (s) => scene.querySelector(s);
   const video = $(".end-video"); // 영상 속 소리도 함께 (배경음악은 그 아래 그대로)
-  const soundOff = () => !!(window.Bgm && Bgm.isMuted()); // 오른쪽 위 🔊 버튼을 따라감
+  const talkBox = $(".end-talk");
+  const say = $(".end-say");
+  const credits = $(".end-credits");
+  const roll = $(".end-roll");
+
+  /* 오른쪽 위 🔊 버튼을 따라감 */
+  const soundOff = () => !!window.Bgm?.isMuted();
   document.addEventListener(
     "click",
     (e) => {
-      if (e.target.closest(".bgm-btn"))
-        setTimeout(() => {
-          video.muted = soundOff();
-        }, 0);
+      if (e.target.closest(".bgm-btn")) setTimeout(() => (video.muted = soundOff()));
     },
     true,
   );
-  const talkBox = $(".end-talk"),
-    say = $(".end-say");
-  let said = 0; // 0: 아직 · 1: 일어날 때 말함 · 2: 기지개 때 말함
-  function talk(text) {
-    // 말풍선 글을 바꾸고 톡 튀어나오게
-    say.textContent = text;
+
+  /* ----- 영상 시간에 맞춰 말풍선 ----- */
+  let said = 0; // 지금까지 나온 말풍선 수
+  video.addEventListener("timeupdate", () => {
+    const next = ENDING_SAYS[said];
+    if (!next || video.currentTime < next.at) return;
+    said++;
+    say.textContent = next.text; // 글을 바꾸고 톡 튀어나오게
     talkBox.classList.remove("talk");
     void say.offsetWidth;
     talkBox.classList.add("talk");
-  }
-  video.addEventListener("timeupdate", () => {
-    // 영상 시간에 맞춰 말풍선
-    const t = video.currentTime;
-    if (said < 1 && t >= ENDING_SAY_UP_AT) {
-      said = 1;
-      talk(ENDING_SAY_UP);
-    }
-    if (said < 2 && t >= ENDING_SAY_STAND_AT) {
-      said = 2;
-      talk(ENDING_SAY_STAND);
-    }
   });
 
   /* ----- 크레딧 만들기 ----- */
-  const credits = $(".end-credits"),
-    roll = $(".end-roll");
-  ENDING_CREDITS.trim()
+  roll.innerHTML = ENDING_CREDITS.trim()
     .split("\n")
-    .forEach((line) => {
-      const el = document.createElement("p");
+    .map((line) => {
       const t = line.trim();
-      if (t.startsWith("## ")) {
-        el.className = "cr-role";
-        el.textContent = t.slice(3);
-      } else if (t.startsWith("# ")) {
-        el.className = "cr-title";
-        el.textContent = t.slice(2);
-      } else if (!t) {
-        el.className = "cr-gap";
-      } else {
-        el.className = "cr-name";
-        el.textContent = t;
-      }
-      roll.appendChild(el);
-    });
+      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      if (t.startsWith("## ")) return `<p class="cr-role">${esc(t.slice(3))}</p>`;
+      if (t.startsWith("# ")) return `<p class="cr-title">${esc(t.slice(2))}</p>`;
+      if (!t) return `<p class="cr-gap"></p>`;
+      return `<p class="cr-name">${esc(t)}</p>`;
+    })
+    .join("");
+
   let rollAnim = null;
-  function rollEnd() {
-    // 마지막 줄이 화면 가운데에 오는 위치
-    const H = credits.clientHeight,
-      last = roll.lastElementChild;
-    return -(H / 2 + last.offsetTop + last.offsetHeight / 2);
-  }
+  let playing = false;
+  let runId = 0;
+  let away = false; // 다른 탭으로 가서 잠시 멈췄는지
+
   function startCredits(id) {
     scene.classList.add("credits");
-    const to = rollEnd(),
-      H = credits.clientHeight;
-    rollAnim = roll.animate(
-      [{ transform: "translateY(0)" }, { transform: `translateY(${to}px)` }],
-      {
-        duration: (-to / H) * ENDING_CREDITS_SPEED * 1000,
-        easing: "cubic-bezier(0.2, 0, 0.4, 1)",
-        fill: "forwards",
-      },
-    );
-    rollAnim.finished
-      .then(() => {
-        if (id === runId) showButtons();
-      })
-      .catch(() => {});
+    // 마지막 줄이 화면 가운데에 오는 위치까지
+    const H = credits.clientHeight;
+    const last = roll.lastElementChild;
+    const to = -(H / 2 + last.offsetTop + last.offsetHeight / 2);
+    rollAnim = roll.animate([{ transform: "translateY(0)" }, { transform: `translateY(${to}px)` }], {
+      duration: (-to / H) * ENDING_CREDITS_SPEED * 1000,
+      easing: "cubic-bezier(0.2, 0, 0.4, 1)",
+      fill: "forwards",
+    });
+    rollAnim.finished.then(() => id === runId && showButtons()).catch(() => {});
   }
   function showButtons() {
     playing = false;
     scene.classList.add("done");
+    // 키보드로도 바로 누를 수 있게 (건너뛰기에 있던 포커스를 버튼으로)
+    setTimeout(() => {
+      if (scene.contains(document.activeElement) || document.activeElement === document.body)
+        $(".end-replay").focus({ preventScroll: true });
+    }, 60); // (버튼이 보이기 시작한 뒤에야 포커스가 들어가서 살짝 늦게)
   }
 
   /* ----- 영상 재생 (건너뛰기를 누르면 바로 마지막 장면으로) ----- */
-  let playing = false,
-    runId = 0;
-
   function resetScene() {
     playing = false;
+    runId++;
     video.pause();
     try {
       video.currentTime = 0;
     } catch (e) {}
     scene.classList.remove("play", "done", "credits");
-    runId++;
-    if (rollAnim) {
-      rollAnim.cancel();
-      rollAnim = null;
-    }
+    rollAnim?.cancel();
+    rollAnim = null;
     said = 0;
+    away = false;
     talkBox.classList.remove("talk");
   }
 
@@ -185,9 +164,9 @@ const ENDING_CREDITS_SPEED = 11; // 화면 높이만큼 올라가는 데 걸리�
     scene.classList.add("play");
     video.muted = soundOff();
     video.play().catch(() => {
-      // 소리 때문에 막히면 소리 없이라도 재생
+      // 소리 때문에 막히면 소리 없이라도 재생, 그래도 막히면 바로 끝 장면
       video.muted = true;
-      video.play().catch(() => finish()); // 그래도 막히면 바로 끝 장면
+      video.play().catch(finish);
     });
   }
 
@@ -206,7 +185,7 @@ const ENDING_CREDITS_SPEED = 11; // 화면 높이만큼 올라가는 데 걸리�
     lastFrame();
     scene.classList.add("play");
     if (!scene.classList.contains("credits")) startCredits(runId);
-    if (rollAnim) rollAnim.finish();
+    rollAnim?.finish();
     showButtons();
   }
 
@@ -215,9 +194,18 @@ const ENDING_CREDITS_SPEED = 11; // 화면 높이만큼 올라가는 데 걸리�
     if (!playing) return;
     lastFrame();
     const id = runId;
-    setTimeout(() => {
-      if (id === runId && playing) startCredits(id);
-    }, 800);
+    setTimeout(() => id === runId && playing && startCredits(id), 800);
+  });
+
+  /* 다른 탭으로 가면 영상도 잠시 멈추고, 돌아오면 이어서 */
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && playing && !video.paused) {
+      away = true;
+      video.pause();
+    } else if (!document.hidden && away) {
+      away = false;
+      if (playing) video.play().catch(() => {});
+    }
   });
 
   /* ----- 하얗게 번지며 시작 ----- */
@@ -230,37 +218,20 @@ const ENDING_CREDITS_SPEED = 11; // 화면 높이만큼 올라가는 데 걸리�
         { opacity: 1, clipPath: `circle(0% at ${cx} ${cy})` },
         { opacity: 1, clipPath: `circle(150% at ${cx} ${cy})` },
       ],
-      {
-        duration: 700,
-        easing: "cubic-bezier(0.5, 0, 0.3, 1)",
-        fill: "forwards",
-      },
+      { duration: 700, easing: "cubic-bezier(0.5, 0, 0.3, 1)", fill: "forwards" },
     ).finished;
 
-    if (window.closeDiary) window.closeDiary(true);
-    else {
-      // 예전 diary.js 여도 일기장은 닫히게
-      const d = document.querySelector(".diary");
-      if (d) {
-        d.classList.remove("open", "intro");
-        d.setAttribute("aria-hidden", "true");
-      }
-    }
+    closeDiary();
     location.hash = "ending";
     play();
     await new Promise((ok) => setTimeout(ok, 200));
     flash.getAnimations().forEach((a) => a.cancel());
-    flash.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 1200,
-      easing: "ease-out",
-    });
+    flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1200, easing: "ease-out" });
   }
+  document.addEventListener("ending:start", (e) => start(e.detail?.x, e.detail?.y));
 
-  document.addEventListener("ending:start", (e) =>
-    start(e.detail?.x, e.detail?.y),
-  );
-
-  // 일기장의 마지막 장 칸을 누르면 (8장을 다 모았을 때) 일기 쪽을 펼치지 않고 바로 엔딩으로
+  /* 일기장의 마지막 장 칸 (8장을 다 모았을 때): 일기 쪽을 펼치지 않고 바로 엔딩으로
+     (diary.js 가 칸을 그리기 전에 먼저 가로채도록 capture) */
   document.addEventListener(
     "click",
     (e) => {
@@ -268,8 +239,7 @@ const ENDING_CREDITS_SPEED = 11; // 화면 높이만큼 올라가는 데 걸리�
       if (!tile || !DiaryStore.isComplete()) return;
       e.stopPropagation();
       e.preventDefault();
-      if (location.hash === "#ending")
-        return window.openDiary && window.openDiary("epilogue"); // 엔딩 중엔 그 장만 펼침
+      if (location.hash === "#ending") return openDiary("epilogue"); // 엔딩 중엔 그 장만 펼침
       DiaryStore.setEpilogueSeen();
       const r = tile.getBoundingClientRect();
       start(r.left + r.width / 2, r.top + r.height / 2);
@@ -278,16 +248,12 @@ const ENDING_CREDITS_SPEED = 11; // 화면 높이만큼 올라가는 데 걸리�
   );
 
   $(".end-skip").addEventListener("click", finish);
-  $(".end-diary").addEventListener("click", () => {
-    // 엔딩 화면 그대로, 그 위에 일기장 (마지막 장)
-    if (window.openDiary) window.openDiary("epilogue");
-  });
+  $(".end-diary").addEventListener("click", () => openDiary("epilogue")); // 엔딩 화면 그대로, 그 위에 일기장 (마지막 장)
   $(".end-replay").addEventListener("click", () => {
-    // 모은 조각을 비우고 시작화면으로
-    if (window.closeDiary) window.closeDiary(true);
+    // 모은 조각을 비우고 시작화면으로 (첫 로딩 · 미션 소개는 다시 안 나오게)
+    closeDiary();
     DiaryStore.reset();
-    DiaryStore.setMissionSeen(); // 첫 로딩 · 미션 소개는 다시 안 나오게
-    DiaryStore.setStarted();
+    DiaryStore.setMissionSeen();
     location.hash = "start";
   });
 

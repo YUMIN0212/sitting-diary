@@ -1,10 +1,7 @@
 /* ===== 글꼴: 둥근모꼴 (말풍선용) ===== */
 @font-face {
   font-family: "DungGeunMo";
-  src: url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff")
-    format("woff");
-  font-weight: normal;
-  font-style: normal;
+  src: url("https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff") format("woff");
   font-display: swap;
 }
 
@@ -16,9 +13,9 @@
   padding: 0;
   box-sizing: border-box;
 }
-
 body {
   height: 100vh;
+  height: 100dvh; /* 모바일 주소창 높이 변화에도 꽉 맞게 */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -35,6 +32,7 @@ img {
 .game {
   position: relative;
   width: min(100vw, 100vh * 16 / 9);
+  width: min(100vw, 100dvh * 16 / 9);
   aspect-ratio: 16 / 9;
   overflow: hidden;
   container-type: inline-size; /* cqw = 게임 창 너비의 1% */
@@ -46,9 +44,7 @@ img {
   inset: 0;
   opacity: 0;
   visibility: hidden;
-  transition:
-    opacity 0.6s,
-    visibility 0.6s;
+  transition: opacity 0.6s, visibility 0.6s;
 }
 #start,
 .scene:target {
@@ -72,6 +68,14 @@ img {
   object-fit: cover;
 }
 
+/* 키보드(Tab)로 고를 때도 어디에 있는지 보이게 */
+.back:focus-visible,
+.building:focus-visible,
+.chair:focus-visible {
+  outline: 0.25cqw solid #ffe600;
+  outline-offset: 0.25cqw;
+}
+
 /* ===== 돌아가기 버튼 (왼쪽 위) ===== */
 .back {
   position: absolute;
@@ -82,21 +86,15 @@ img {
   align-items: center;
   justify-content: center;
   padding: 0.75em 1.4em;
-  line-height: 1;
   background: #fff;
   color: #333;
   text-decoration: none;
-  font-family: "Noto Sans KR", sans-serif;
-  font-weight: 700;
-  font-size: clamp(12px, 1.4vw, 22px);
+  font: 700 clamp(12px, 1.4vw, 22px) / 1 "Noto Sans KR", sans-serif;
   border-radius: 999px;
   box-shadow: 0 0.3cqw 0 #999; /* 아래로 떨어지는 회색 두께 */
-  transition:
-    transform 0.18s,
-    box-shadow 0.18s,
-    background 0.18s;
+  transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
 }
-.back:hover {
+.back:is(.tap, :hover:where(:not(.touch *))) {
   background: #ffe600;
 }
 .back:active {
@@ -132,11 +130,9 @@ img {
 .building img {
   width: 100%;
   transform-origin: center bottom;
-  transition:
-    transform 0.25s,
-    filter 0.25s;
+  transition: transform 0.25s, filter 0.25s;
 }
-.building:hover img {
+.building:is(.tap, :focus-visible, :hover:where(:not(.touch *))) img {
   transform: scale(1.06);
   filter: brightness(1.08) drop-shadow(0 0 12px rgba(255, 245, 170, 0.95))
     drop-shadow(0 0 30px rgba(255, 230, 120, 0.7));
@@ -154,9 +150,7 @@ img {
   padding: 0.3em 0.8em;
   background: #fff;
   color: #333;
-  font-family: "Noto Sans KR", sans-serif;
-  font-size: clamp(10px, 1.1cqw, 18px);
-  font-weight: bold;
+  font: bold clamp(10px, 1.1cqw, 18px) "Noto Sans KR", sans-serif;
   white-space: nowrap;
   border-radius: 20px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
@@ -164,11 +158,14 @@ img {
   pointer-events: none;
   transition: opacity 0.2s;
 }
-.building .tag small {
-  display: none;
-} /* HOME / SCHOOL 영어는 숨김 */
-.building:hover .tag {
+.building:is(.tap, :focus-visible, :hover:where(:not(.touch *))) .tag {
   opacity: 1;
+}
+/* 마우스가 없는 기기(폰·태블릿): 호버가 없으니 말풍선을 늘 보여 줌 */
+@media (hover: none) {
+  .building .tag {
+    opacity: 1;
+  }
 }
 
 /* 제목 묶음 (위 가운데) */
@@ -186,25 +183,20 @@ img {
   font-family: "Noto Sans KR", sans-serif;
   color: #fff;
 }
-/* 타이틀 이미지 */
 .top-title {
   width: 20cqw;
-  margin-top: 0;
   filter: drop-shadow(0 0.2cqw 0.3cqw rgba(0, 40, 100, 0.555));
 }
 
 /* 부제목: 얇은 선 사이의 넓은 자간 흰 글자 */
 .st-label {
-  margin-top: 0.6cqw;
+  margin: 0.6cqw -0.42em 0 0; /* 오른쪽 음수 여백: 자간 때문에 오른쪽으로 쏠리는 것 보정 */
   display: flex;
   align-items: center;
   gap: 0.8cqw;
-  font-family: "Noto Sans KR", sans-serif;
   font-size: 0.72cqw;
   font-weight: 700;
   letter-spacing: 0.42em;
-  margin-right: -0.42em; /* 자간 때문에 오른쪽으로 쏠리는 것 보정 */
-  color: #fff;
   text-shadow: 0 0.1cqw 0.4cqw rgba(0, 40, 100, 0.45);
 }
 .st-label::before,
@@ -220,7 +212,7 @@ img {
   margin-right: 0.42em;
 }
 
-/* 집 · 학교 선택 안내: 칸 없이 글자만 + 양쪽 건물을 가리키는 화살표 + 밝아졌다 어두워졌다 */
+/* 집 · 학교 선택 안내: 양쪽 건물을 가리키는 화살표 + 밝아졌다 어두워졌다 */
 .st-guide {
   margin-top: 0.7cqw;
   display: flex;
@@ -229,23 +221,14 @@ img {
   font-size: 1.05cqw;
   font-weight: 500;
   letter-spacing: 0.06em;
-  color: #fff;
   text-shadow: 0 0.08cqw 0.3cqw rgba(0, 40, 100, 0.55);
   animation: guideBlink 2s ease-in-out infinite;
   transition: opacity 0.25s;
 }
-.st-guide b {
-  font-weight: 800;
-  color: #fff;
-} /* '집' '학교'는 굵게만 */
-.st-arrow {
-  display: none;
-} /* 예전 ▶ 는 숨기고 양쪽 화살표로 */
 .st-guide::before,
 .st-guide::after {
   content: "◀";
   font-size: 0.6cqw;
-  color: #fff;
   animation: guideLeft 0.8s ease-in-out infinite alternate;
 }
 .st-guide::after {
@@ -253,21 +236,17 @@ img {
   animation-name: guideRight;
 }
 @keyframes guideLeft {
-  to {
-    transform: translateX(-0.35cqw);
-  }
-} /* 왼쪽 집 쪽으로 콕콕 */
+  to { transform: translateX(-0.35cqw); } /* 왼쪽 집 쪽으로 콕콕 */
+}
 @keyframes guideRight {
-  to {
-    transform: translateX(0.35cqw);
-  }
-} /* 오른쪽 학교 쪽으로 콕콕 */
+  to { transform: translateX(0.35cqw); } /* 오른쪽 학교 쪽으로 콕콕 */
+}
 @keyframes guideBlink {
   0%,
   100% {
     opacity: 1;
     text-shadow:
-      0 0 0.8cqw rgba(255, 255, 255, 1),
+      0 0 0.8cqw #fff,
       0 0 1.6cqw rgba(255, 255, 255, 0.7),
       0 0.08cqw 0.3cqw rgba(0, 40, 100, 0.55);
   }
@@ -277,7 +256,7 @@ img {
   }
 }
 /* 집 · 학교에 마우스를 올리면 안내 문구는 사라짐 */
-#start:has(.building:hover) .st-guide {
+#start:has(.building:is(.tap, :hover:where(:not(.touch *)))) .st-guide {
   animation: none;
   opacity: 0;
 }
@@ -304,8 +283,8 @@ img {
     inset 0 -0.4cqw 0.65cqw rgba(130, 140, 165, 0.38),
     inset 0.22cqw 0 0.45cqw rgba(255, 255, 255, 0.8),
     inset -0.22cqw 0 0.45cqw rgba(130, 140, 165, 0.18);
+  /* 몸통+꼬리 전체에 그림자 */
   filter: drop-shadow(0 0.15cqw 0.3cqw rgba(60, 75, 105, 0.12))
-    /* 몸통+꼬리 전체에 그림자 */
     drop-shadow(0 1.2cqw 0.9cqw rgba(60, 80, 115, 0.22));
 }
 .man-say::after {
@@ -330,7 +309,6 @@ img {
   right: 0.9cqw;
   transform: scaleX(-1);
 }
-
 .man-say.pop {
   animation: manSayPop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
@@ -338,23 +316,15 @@ img {
   display: none;
 }
 @keyframes manSayPop {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 /* 끝없이 흘러가는 구름 */
 .clouds {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0 auto 0 0;
   width: 200%;
-  height: 100%;
   display: flex;
   pointer-events: none;
   animation: cloudDrift 300s linear infinite;
@@ -366,12 +336,8 @@ img {
   object-fit: cover;
 }
 @keyframes cloudDrift {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
 }
 
 /* =========================================================
@@ -380,39 +346,13 @@ img {
 .chair {
   position: absolute;
   cursor: pointer;
-  transition:
-    transform 0.25s,
-    box-shadow 0.25s;
+  transition: transform 0.25s, box-shadow 0.25s;
 }
-.chair1 {
-  left: 8.08%;
-  top: 44.1%;
-  width: 4.43%;
-  height: 4.04%;
-  border-radius: 36% 36% 14% 14%;
-}
-.chair2 {
-  left: 38.78%;
-  top: 43.89%;
-  width: 3.53%;
-  height: 3.29%;
-  border-radius: 34% 34% 14% 14%;
-}
-.chair3 {
-  left: 49.61%;
-  top: 48.35%;
-  width: 3.95%;
-  height: 3.93%;
-  border-radius: 40% 40% 22% 22%;
-}
-.chair4 {
-  left: 33.27%;
-  top: 56.54%;
-  width: 5.98%;
-  height: 7%;
-  border-radius: 34% 34% 22% 22%;
-}
-.chair:hover {
+.chair1 { left: 8.08%;  top: 44.1%;  width: 4.43%; height: 4.04%; border-radius: 36% 36% 14% 14%; }
+.chair2 { left: 38.78%; top: 43.89%; width: 3.53%; height: 3.29%; border-radius: 34% 34% 14% 14%; }
+.chair3 { left: 49.61%; top: 48.35%; width: 3.95%; height: 3.93%; border-radius: 40% 40% 22% 22%; }
+.chair4 { left: 33.27%; top: 56.54%; width: 5.98%; height: 7%;    border-radius: 34% 34% 22% 22%; }
+.chair:is(.tap, :focus-visible, :hover:where(:not(.touch *))) {
   background: rgba(255, 235, 130, 0.45);
   box-shadow:
     0 0 12px 4px rgba(255, 240, 160, 0.95),
@@ -435,7 +375,7 @@ img {
   pointer-events: none;
   transition: opacity 0.2s;
 }
-.chair:hover::after {
+.chair:is(.tap, :focus-visible, :hover:where(:not(.touch *)))::after {
   opacity: 1;
 }
 
@@ -443,7 +383,8 @@ img {
    자리 장면 (#seat): 배치만 (색·질감은 classroom.css / home.css)
    ========================================================= */
 .seat-bg {
-  filter: blur(8px) brightness(1.05);
+  --seat-blur: 8px; /* 흐림 정도 (폰에선 mobile.css 가 화면 비율로 바꿈, script.js 도 이 값을 씀) */
+  filter: blur(var(--seat-blur)) brightness(1.05);
   transform: scale(1.08); /* 흐림 때문에 생기는 가장자리 틈 감추기 */
 }
 .seat-label {
@@ -496,10 +437,7 @@ img {
   display: block;
   min-height: 1.4em; /* 글자가 사라져도 바 높이 유지 */
   margin-top: 0.3cqw;
-  font-family: "Noto Sans KR", sans-serif;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 0.95cqw;
+  font: normal 500 0.95cqw "Noto Sans KR", sans-serif;
   opacity: 0.9;
 }
 
@@ -524,7 +462,6 @@ img {
 .preset-btn.open .arrow {
   transform: rotate(180deg);
 }
-
 .preset-list {
   position: absolute;
   left: 0;
@@ -536,10 +473,7 @@ img {
   opacity: 0;
   visibility: hidden;
   transform: translateY(6px);
-  transition:
-    opacity 0.2s,
-    transform 0.2s,
-    visibility 0.2s;
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
 }
 .preset-list.open {
   opacity: 1;
@@ -571,8 +505,8 @@ img {
   letter-spacing: 0.1em;
 }
 #timeSlider {
-  -webkit-appearance: none;
   appearance: none;
+  -webkit-appearance: none;
   width: 100%;
   height: 0.5cqw;
   min-height: 5px;
@@ -593,12 +527,18 @@ img {
 #timeSlider::-moz-range-thumb {
   width: 2cqw;
   height: 2cqw;
+  min-width: 16px; /* 파이어폭스에서도 작은 화면에서 잡기 쉽게 */
+  min-height: 16px;
   border-radius: 50%;
   cursor: grab;
 }
 #timeSlider:active::-webkit-slider-thumb {
   cursor: grabbing;
   transform: scale(1.1);
+}
+#timeSlider:focus-visible {
+  outline: 0.2cqw solid #ffe600;
+  outline-offset: 0.6cqw;
 }
 
 /* 15분 눈금 글자 (손잡이 반지름만큼 양끝을 안쪽으로) */
@@ -615,4 +555,14 @@ img {
   font-size: 0.9cqw;
   opacity: 0.85;
   white-space: nowrap;
+}
+
+/* 움직임 줄이기를 켠 사용자: 깜빡임·구름 흐름 멈춤 */
+@media (prefers-reduced-motion: reduce) {
+  .clouds,
+  .st-guide,
+  .st-guide::before,
+  .st-guide::after {
+    animation: none;
+  }
 }

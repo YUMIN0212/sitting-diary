@@ -11,7 +11,6 @@
   place-items: center;
   width: 2.5em;
   height: 2.5em;
-  padding: 0;
   border: 0;
   border-radius: 50%;
   background: #fff;
@@ -19,18 +18,24 @@
   font-size: clamp(12px, 1.4vw, 22px);
   box-shadow: 0 0.3cqw 0 #999;
   cursor: pointer;
-  transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease,
-    background 0.18s ease;
+  transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
 }
-.bgm-btn:hover {
+.bgm-btn:is(.tap, :hover:where(:not(.touch *))) {
   background: #ffe600;
 }
 .bgm-btn:active {
   transform: translateY(0.25cqw);
   box-shadow: 0 0 0 #999;
 }
+.bgm-btn:focus-visible {
+  outline: 0.25cqw solid #ffe600;
+  outline-offset: 0.25cqw;
+}
+.bgm-btn.off {
+  color: #9aa0b5; /* 꺼져 있으면 흐린 색 */
+}
+
+/* 아이콘: 스피커(채움) + 음파 또는 X(선) */
 .bgm-btn svg {
   width: 1.15em;
   height: 1.15em;
@@ -42,9 +47,6 @@
 }
 .bgm-btn svg path:first-child {
   fill: currentColor;
-}
-.bgm-btn.off {
-  color: #9aa0b5;
 }
 
 /* 첫 로딩 중에는 숨김 · 엔딩에서는 일기장 아이콘이 숨으니 그 자리로 */

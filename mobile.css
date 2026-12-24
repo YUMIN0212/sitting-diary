@@ -1,0 +1,159 @@
+/* =========================================================
+   모바일 · 태블릿 (마우스 없는 터치 기기)에서만 적용
+   - PC 화면은 아무것도 바뀌지 않음
+   - 원칙: 버튼 · 글자 · 하단바 · 말풍선은 데스크탑과 "같은 비율"로 보이게
+     (다른 파일의 clamp(12px …) 같은 최소 px 때문에 폰에서만 커지던 것을 cqw 로 바꿈.
+      값은 1920×1080 모니터에서 보이는 크기 기준: 22px ÷ 게임 창 1689px ≈ 1.3cqw)
+   - 팝업(보고서 · GIF · 플레이 방법 · 일기장 · 미션)은 가운데에 크게
+   - 세로로 들면 "가로로 돌려 주세요" 안내
+   - 호버 효과는 mobile.js 가 탭할 때 잠깐 .tap 을 붙여서 보여 줌
+   ========================================================= */
+
+/* 폰 브라우저가 작은 글자를 멋대로 키우지 않게 (안드로이드 크롬 · 아이폰 사파리 글자 자동 확대 끔) */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* 세로 회전 안내: 평소엔 숨김 */
+.rotate-hint { display: none; }
+
+@media (hover: none) and (pointer: coarse) {
+  /* 탭할 때 생기는 회색 네모 · 길게 눌러 글자 선택 · 두 번 탭 확대 지연 막기 */
+  .game {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    font-size: 0.95cqw; /* 기본 글자 16px 도 화면 비율로 (16px ÷ 1689px) → 하단바 높이 등이 데스크탑과 같아짐 */
+  }
+
+  /* ----- 버튼: 데스크탑과 같은 비율 ----- */
+  .back,
+  .ms-start,
+  .ms-btn,
+  .bgm-btn           { font-size: 1.3cqw; }
+  .guide-btn         { font-size: 1.125cqw; }
+  .dy-get-btn        { font-size: 1cqw; }
+  .end-btns button   { font-size: 1.15cqw; }
+  .building .tag,
+  .chair::after,
+  .room-tip          { font-size: 1.1cqw; }
+
+  /* 건물 · 의자 · 방 의자 · 폴더가 빛나는 정도도 같은 비율로 */
+  .building:is(.tap, :focus-visible) img {
+    filter: brightness(1.08) drop-shadow(0 0 0.7cqw rgba(255, 245, 170, 0.95))
+      drop-shadow(0 0 1.8cqw rgba(255, 230, 120, 0.7));
+  }
+  .chair:is(.tap, :focus-visible) {
+    box-shadow:
+      0 0 0.7cqw 0.24cqw rgba(255, 240, 160, 0.95),
+      0 0 1.9cqw 0.6cqw rgba(255, 220, 100, 0.6);
+  }
+  .room-chair:is(.tap, :focus-visible) image {
+    filter: brightness(1.06) drop-shadow(0 0 0.24cqw rgba(255, 245, 170, 1))
+      drop-shadow(0 0 0.7cqw rgba(255, 225, 110, 0.85));
+  }
+  .folder:is(.tap, :focus-visible) {
+    filter: drop-shadow(0 0 0.47cqw rgba(255, 245, 170, 0.95))
+      drop-shadow(0 0 1.2cqw rgba(255, 220, 100, 0.7));
+  }
+  .folder.selected {
+    filter: drop-shadow(0 0 0.36cqw rgba(255, 210, 60, 1))
+      drop-shadow(0 0 0.95cqw rgba(255, 200, 40, 0.9));
+  }
+  .tv-dot {
+    box-shadow:
+      0 0 0.47cqw 0.18cqw rgba(255, 255, 255, 0.95),
+      0 0 1.3cqw 0.47cqw rgba(255, 245, 210, 0.6);
+  }
+
+  /* 흐린 배경도 같은 정도로 흐리게 (8px ÷ 1689px) */
+  .seat-bg  { --seat-blur: 0.47cqw; }
+  .sun-rays { filter: blur(0.36cqw); }
+
+  /* ----- 하단바: 같은 비율 (손잡이 최소 16px 때문에 바가 커지던 것) ----- */
+  #timeSlider { min-height: 0; }
+  #timeSlider::-webkit-slider-thumb { min-width: 0; min-height: 0; }
+  #timeSlider::-moz-range-thumb     { min-width: 0; min-height: 0; }
+  /* 대신 막대 둘레(TIME 글자 ~ 눈금 숫자)를 눌러도 움직임: mobile.js */
+  .slider-wrap { touch-action: none; }
+
+  /* ----- 팝업: 가운데에 크게 (속 내용 비율은 그대로, 통째로 확대) ----- */
+  /* 보고서 · GIF: 가운데로 옮겨 확대 + 뒤를 어둡게 (바깥을 탭하면 닫힘: mobile.js) */
+  #seat .info,
+  #seat .gif-box {
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    z-index: 30;
+  }
+  #seat .info    { scale: 1.38; }
+  #seat .gif-box { scale: 2.85; }
+  #seat .info.open,
+  #seat .gif-box.open {
+    box-shadow: 0 0 0 100vmax rgba(15, 20, 40, 0.45), 0 0.5cqw 1.5cqw rgba(0, 0, 0, 0.25);
+  }
+  .gd-card  { scale: 1.65; }   /* 플레이 방법 */
+  .dy-book  { scale: 1.15; }   /* 일기장 */
+  .dy-get-card { scale: 1.6; } /* 새 기록 획득 */
+  .ms-frame { scale: 1.45; }   /* 미션 */
+  .mission.genie .ms-frame {   /* 일기장에서 튀어나올 때 (데스크탑 0.8 × 1.45) */
+    scale: 1.16;
+    transform-origin: 50% 75%; /* 위쪽으로 커지게 → 아래 일기장을 가리지 않음 */
+  }
+}
+
+/* ----- 폰을 세로로 들었을 때: 가로로 돌려 달라는 안내 ----- */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  .rotate-hint {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: rgba(10, 14, 30, 0.72);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    font-family: "Noto Sans KR", sans-serif;
+    text-align: center;
+  }
+  .rotate-card {
+    width: min(270px, 80vw);
+    padding: 26px 24px 22px;
+    border-radius: 22px;
+    background: #fff;
+    color: #2a2f4a;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+  .rotate-card svg {
+    width: 70px;
+    height: 70px;
+    fill: none;
+    stroke: #2a2f4a;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: rotateTip 2.4s ease-in-out infinite;
+  }
+  .rotate-card b {
+    display: block;
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .rotate-card p {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #5b6079;
+  }
+  @keyframes rotateTip {
+    0%, 30%   { transform: none; }
+    55%, 85%  { transform: rotate(-90deg); }
+    100%      { transform: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotate-card svg { animation: none; }
+}

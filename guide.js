@@ -3,7 +3,7 @@
    - 시작화면 오른쪽 아래 [ ? HOW TO PLAY ] 버튼
    - 누르면 버튼에서 빠져나오는 튜토리얼 창 (4장 넘기기)
      1 장소 고르기 → 2 자리에 앉기 → 3 시간 막대 끝까지 → 4 일기장 채우기
-   (index.html 은 건드리지 않음 · mission.js 다음에 불러옴)
+   (index.html 은 건드리지 않음 · mission.js 다음에 불러옴: setHidden · popGenie 를 씀)
    ========================================================= */
 (() => {
   const start = document.getElementById('start');
@@ -93,7 +93,7 @@
           <button class="gd-prev" type="button" aria-label="이전">
             <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
           </button>
-          <div class="gd-dots">${PAGES.map((_, i) => `<i data-i="${i}"></i>`).join('')}</div>
+          <div class="gd-dots">${PAGES.map((p, i) => `<button type="button" data-i="${i}" aria-label="${i + 1}장 · ${p.title}"></button>`).join('')}</div>
           <button class="gd-next" type="button" aria-label="다음">
             <svg class="ar" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
             <svg class="ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -106,13 +106,10 @@
   const guide = document.getElementById('guide');
   const card  = guide.querySelector('.gd-card');
   const pages = [...guide.querySelectorAll('.gd-page')];
-  const dots  = [...guide.querySelectorAll('.gd-dots i')];
+  const dots  = [...guide.querySelectorAll('.gd-dots button')];
   const prev  = guide.querySelector('.gd-prev');
   const next  = guide.querySelector('.gd-next');
-  const hide  = h => (typeof setHidden === 'function'
-    ? setHidden(guide, h)
-    : guide.setAttribute('aria-hidden', h ? 'true' : 'false'));
-  const pop   = typeof popGenie === 'function' ? popGenie : null;   // mission.js 의 '맥북 창' 효과
+  const hide  = h => setHidden(guide, h);
   let page = 0, busy = false;
 
   function show(i, dir = 1) {
@@ -121,7 +118,10 @@
       p.classList.toggle('on', k === page);
       p.style.setProperty('--dir', dir);
     });
-    dots.forEach((d, k) => d.classList.toggle('on', k === page));
+    dots.forEach((d, k) => {
+      d.classList.toggle('on', k === page);
+      d.toggleAttribute('aria-current', k === page);
+    });
     prev.disabled = page === 0;
     const last = page === PAGES.length - 1;
     next.classList.toggle('go', last);                    // 마지막 장: 노란 ✓ (시작하기)
@@ -133,29 +133,27 @@
     show(0);
     guide.classList.add('open');
     hide(false);
-    if (pop) {
-      busy = true;
-      const a = pop(card, btn, true);
-      a.finished.then(() => { a.cancel(); busy = false; });
-    }
-    if (typeof paperSound === 'function') paperSound(0.5);
+    busy = true;
+    const a = popGenie(card, btn, true);                     // mission.js 의 '맥북 창' 효과: 버튼에서 빠져나옴
+    a.finished.then(() => {
+      a.cancel();
+      busy = false;
+      next.focus({ preventScroll: true });                   // 키보드로 바로 넘길 수 있게
+    });
   }
-    async function closeGuide() {
+  async function closeGuide() {
     if (busy || !guide.classList.contains('open')) return;
     busy = true;
-    if (pop) {                                               // 버튼 속으로 다시 쏙
-      guide.classList.add('closing');
-      const a = pop(card, btn, false);
-      await a.finished;
-      guide.classList.remove('open');                        // 먼저 바로 숨기고
-      hide(true);
-      a.cancel();                                            // 그다음 애니메이션 정리 (다시 보이는 깜빡임 없음)
-      guide.classList.remove('closing');
-    } else {
-      guide.classList.remove('open');
-      hide(true);
-    }
+    const hadFocus = guide.contains(document.activeElement);
+    guide.classList.add('closing');                          // 버튼 속으로 다시 쏙
+    const a = popGenie(card, btn, false);
+    await a.finished;
+    guide.classList.remove('open');                          // 먼저 바로 숨기고
+    hide(true);
+    a.cancel();                                              // 그다음 애니메이션 정리 (다시 보이는 깜빡임 없음)
+    guide.classList.remove('closing');
     busy = false;
+    if (hadFocus) btn.focus({ preventScroll: true });        // 연 버튼으로 포커스 돌려주기
   }
   btn.addEventListener('click', openGuide);
   guide.querySelector('.gd-skip').addEventListener('click', closeGuide);

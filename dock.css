@@ -20,13 +20,13 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 0;
   cursor: pointer;
   transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
 }
 .dock-gif  { left: 9.98%; }
 .dock-info { left: 83.84%; }
 .dock-btn:active { transform: scale(0.95); }
+.dock-btn:focus-visible { outline: 0.2cqw solid #ffe600; outline-offset: 0.25cqw; }   /* 키보드로 고를 때 */
 
 /* 아이콘: SVG 선 그림 */
 .dock-btn svg {
@@ -48,7 +48,8 @@
   height: 0.55cqw;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 8px 3px rgba(255, 255, 255, 0.95),
-              0 0 22px 8px rgba(255, 245, 210, 0.6);
+  box-shadow:
+    0 0 8px 3px rgba(255, 255, 255, 0.95),
+    0 0 22px 8px rgba(255, 245, 210, 0.6);
   pointer-events: none;
 }

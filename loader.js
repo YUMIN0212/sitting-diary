@@ -5,7 +5,7 @@
 
   /* 로딩 화면은 맨 처음 한 번만: 미션을 시작한 적이 있으면 바로 건너뜀
      (다시 보고 싶으면 콘솔에서 DiaryStore.reset() 후 새로고침) */
-  if (typeof DiaryStore !== "undefined" && DiaryStore.missionSeen()) {
+  if (DiaryStore.missionSeen()) {
     loader.remove();
     document.dispatchEvent(new Event("loader:done")); // mission.js: 오른쪽 위 책 아이콘만 보여 줌
     return;
@@ -49,8 +49,7 @@
   const GIF_TIME = 0; // GIF 길이를 직접 정하고 싶으면 ms 로 적기 (예: 4200). 0 이면 자동
 
   const fill = document.getElementById("ldFill");
-  const pct = document.getElementById("ldPct");
-  const clock = document.getElementById("ldClock");
+  const bar = loader.querySelector(".ld-track"); // 화면 낭독기용 진행률
   const tip = document.getElementById("ldTip");
   let t0 = performance.now();
   let loaded = 0,
@@ -122,14 +121,6 @@
   }
   if (gif) prepareGif();
 
-  /* ---------- 진행 바 ---------- */
-  function draw(p) {
-    fill.style.width = p + "%";
-    pct.textContent = Math.round(p) + "%";
-    const m = 9 * 60 + Math.round((p / 100) * 18.5 * 60); // 09:00 → 03:30
-    clock.textContent = `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-  }
-
   // 실제 불러온 정도와 'GIF(최소) 시간' 중 느린 쪽에 맞춰 차오름
   function tick() {
     const real = (loaded / IMAGES.length) * 100;
@@ -138,29 +129,23 @@
       : 0;
     shown += (Math.min(real, byTime) - shown) * 0.15;
     if (Math.min(real, byTime) >= 100) shown = 100;
-    draw(shown);
+    fill.style.width = shown + "%";
+    bar.setAttribute("aria-valuenow", Math.round(shown));
     if (shown < 100) requestAnimationFrame(tick);
     else {
       setTimeout(finish, 1000); // 다 채워진 채로 1초 멈췄다가 전환
-      if (typeof DiaryStore !== "undefined" && !DiaryStore.missionSeen()) {
-        // 낙하 소리
-        setTimeout(() => sound("fall"), SOUND.whoosh); // 슈욱
-        setTimeout(() => sound("thud"), SOUND.thud); // 쿵
-        setTimeout(() => sound("land"), SOUND.land); // 바람 소리
-      }
+      // 낙하 소리
+      setTimeout(() => sound("fall"), SOUND.whoosh); // 슈욱
+      setTimeout(() => sound("thud"), SOUND.thud); // 쿵
+      setTimeout(() => sound("land"), SOUND.land); // 바람 소리
     }
   }
 
-  /* ---------- 끝: 미션을 처음 받는 사람이면 낙하 연출 ---------- */
+  /* ---------- 끝: 낙하 연출 (다이어리가 없으면 그냥 걷힘) ---------- */
   function finish() {
     clearInterval(tipTimer);
-    const showMission =
-      typeof DiaryStore !== "undefined" && !DiaryStore.missionSeen();
-    if (!showMission || !document.getElementById("dropDiary")) {
-      end();
-      return;
-    }
-    fall(); // 클릭 없이 바로 이어짐
+    if (document.getElementById("dropDiary")) fall(); // 클릭 없이 바로 이어짐
+    else end();
   }
 
   function end() {

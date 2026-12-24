@@ -10,13 +10,13 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  background: #2d9ff8;               /* 하늘 맨 위 색 (땅이 올라올 때 위쪽 틈도 같은 하늘색) */
   font-family: 'Noto Sans KR', sans-serif;
   color: #fff;
   transition: opacity 0.7s ease, visibility 0.7s;
 }
 .loader.done { opacity: 0; visibility: hidden; }
-.loader { background: #2d9ff8; }     /* 하늘 맨 위 색 (땅이 올라올 때 위쪽 틈도 같은 하늘색) */
-.mission { z-index: 120; }           /* 미션 팝업은 로딩 화면 위에 뜸 */
+/* (미션 팝업이 로딩 화면 위에 뜨는 z-index 는 mission.css 에) */
 
 /* 착지할 때 아래에서 올라오는 땅 (시작화면 배경 그림 그대로, 건물·캐릭터 없이) */
 .ld-ground {
@@ -80,8 +80,6 @@
 
 /* 진행 바: 막대만 */
 .ld-bar { width: 23cqw; }
-.ld-clock,
-.ld-pct { display: none; }           /* 시계 · 퍼센트 숨김 */
 .ld-track {
   position: relative;
   height: 0.6cqw;
@@ -147,6 +145,7 @@
   background: rgba(255, 255, 255, 0.85);
   box-shadow: -0.12cqw 0 0 rgba(0, 230, 255, 0.5), 0.12cqw 0 0 rgba(255, 70, 140, 0.4);
   opacity: 0;
+  transform: translateX(-200cqw);   /* 자리 잡기 전엔 화면 밖에 (왼쪽 위 모서리에 잠깐 비치지 않게) */
   will-change: transform, opacity;
 }
 
@@ -164,7 +163,6 @@
   width: 11cqw;
   height: 9.8cqw;
   margin-left: -5.5cqw;              /* 가운데 맞춤 */
-  padding: 0;
   border: 0;
   background: none;
   visibility: hidden;
@@ -235,7 +233,8 @@
   0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 236, 140, 0)); }
   50%      { filter: drop-shadow(0 0 0.8cqw rgba(255, 236, 140, 0.95)); }
 }
-.drop-diary.landed:hover .dd-body { transform: rotate(-5deg) translateY(-0.6cqw) scale(1.04); }
+.drop-diary.landed:is(.tap, :focus-visible, :hover:where(:not(.touch *))) .dd-body { transform: rotate(-5deg) translateY(-0.6cqw) scale(1.04); }
+.drop-diary:focus-visible { outline: none; }   /* 키보드로 골라도 위처럼 들려서 테두리 대신 */
 
 /* 안내 말풍선 */
 .dd-hint {
@@ -263,3 +262,12 @@
 
 /* START 를 누르면: 로딩 화면이 걷히며 같은 배경 위로 건물 · 캐릭터 · 타이틀이 나타남 */
 .loader.fall.done { transition: opacity 0.8s ease, visibility 0.8s; }
+
+/* 움직임 줄이기를 켠 사용자: 구름 흐름 · 착지 후 반짝임과 말풍선 통통 멈춤 */
+@media (prefers-reduced-motion: reduce) {
+  .ld-cloud.c1, .ld-cloud.c2, .ld-cloud.c3 { animation: none; left: 10%; }
+  .ld-cloud.c2 { left: 70%; }
+  .ld-cloud.c3 { left: 45%; }
+  .drop-diary.landed .dd-body { animation: none; }
+  .drop-diary.landed .dd-hint { animation: none; opacity: 1; }
+}

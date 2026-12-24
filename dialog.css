@@ -11,7 +11,7 @@
   z-index: 5;
   display: flex;
   gap: 1.7cqw;
-  font-family: 'DungGeunMo', sans-serif;
+  font-family: "DungGeunMo", sans-serif;
   color: #111;
 }
 
@@ -19,7 +19,6 @@
 .scene:target .dialog { animation: dlgIn 0.45s 0.35s both; }
 @keyframes dlgIn {
   from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: none; }
 }
 
 /* 얼굴 칸 · 대사 칸 공통: 흰 바탕 + 검은 테두리 */
@@ -33,9 +32,7 @@
 .dlg-name {                          /* '나'만 Noto Sans KR */
   padding: 0.35cqw 0.7cqw;
   border-bottom: 1px solid #333;
-  font-family: 'Noto Sans KR', sans-serif;
-  font-size: 1.05cqw;
-  font-weight: 700;
+  font: 700 1.05cqw "Noto Sans KR", sans-serif;
 }
 .dlg-body {
   position: relative;
@@ -56,6 +53,11 @@
   right: 1.6cqw;
   bottom: 0.9cqw;
   font-size: 0.9cqw;
-  animation: blink 0.9s steps(2, start) infinite;
+  animation: dlgBlink 0.9s steps(2, start) infinite;
 }
-@keyframes blink { to { visibility: hidden; } }
+@keyframes dlgBlink { to { visibility: hidden; } }
+
+/* 움직임 줄이기를 켠 사용자: 깜빡임 멈춤 */
+@media (prefers-reduced-motion: reduce) {
+  .dlg-next { animation: none; }
+}

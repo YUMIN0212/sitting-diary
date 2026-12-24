@@ -12,16 +12,12 @@ const missionBtn   = document.getElementById('missionBtn');
 const missionBadge = document.getElementById('missionBadge');
 const dropDiary    = document.getElementById('dropDiary');
 
-/* 진행도: 팝업의 조각 칸 · 집/학교 0/4, 아이콘 배지 0/8 */
+/* 진행도: 팝업의 집/학교 0/4, 아이콘 배지 0/8 */
 function updateMissionCount() {
   const ids = DiaryStore.list();
-  ['home', 'school'].forEach(place => {
-    const got = n => ids.includes(`${place}-${n}`);
-    document.getElementById(place === 'home' ? 'missionHome' : 'missionSchool').textContent =
-      `${[1, 2, 3, 4].filter(got).length}/4`;
-    mission.querySelectorAll(`.ms-slots[data-place="${place}"] .ms-slot`)
-      .forEach((slot, i) => slot.classList.toggle('got', got(i + 1)));
-  });
+  const count = place => `${ids.filter(id => id.startsWith(place + '-')).length}/4`;
+  document.getElementById('missionHome').textContent = count('home');
+  document.getElementById('missionSchool').textContent = count('school');
   missionBadge.textContent = `${DiaryStore.count()}/${DiaryStore.total}`;
   missionBtn.classList.toggle('complete', DiaryStore.isComplete());
 }
@@ -53,13 +49,13 @@ function popGenie(box, from, opening) {
   const ease = t => t * t * (3 - 2 * t);                   // 부드러운 S 곡선
 
   /* 위쪽 너비 top · 아래쪽 너비 bottom 인 '휘어진 깔때기' 모양 (점 개수는 늘 같게) */
-  function funnel(top, bottom, bend) {
+  function funnel(top, bottom, bend, lean = 1) {
     const N = 10, L = [], R = [];
     for (let i = 0; i <= N; i++) {
       const t = i / N;
       const s = ease(Math.min(1, Math.max(0, (t - (1 - bend)) / bend)));   // 아래쪽에서만 좁아짐
       const half = top / 2 + (bottom / 2 - top / 2) * s;
-      const c = 50 + (bx - 50) * s;                        // 아래로 갈수록 책 쪽으로 쏠림
+      const c = 50 + (bx - 50) * s * lean;                 // 아래로 갈수록 책 쪽으로 쏠림
       L.push(`${(c - half).toFixed(2)}% ${(t * 100).toFixed(1)}%`);
       R.unshift(`${(c + half).toFixed(2)}% ${(t * 100).toFixed(1)}%`);
     }
@@ -70,7 +66,7 @@ function popGenie(box, from, opening) {
     { transform: `translate(${dx}px, ${dy}px) scale(0.08, 0.04)`, clipPath: funnel(20, 6, 1),  opacity: 0 },
     { transform: `translate(${dx * 0.55}px, ${dy * 0.7}px) scale(0.55, 0.45)`, clipPath: funnel(70, 8, 0.9), opacity: 1, offset: 0.3 },
     { transform: `translate(${dx * 0.15}px, ${dy * 0.25}px) scale(0.9, 0.85)`, clipPath: funnel(100, 30, 0.6), offset: 0.65 },
-    { transform: 'none', clipPath: funnel(100, 100, 0.01), opacity: 1 },
+    { transform: 'none', clipPath: funnel(100, 100, 0.01, 0), opacity: 1 },   // 다 펼쳐지면 반듯한 네모 (모서리가 잘리지 않게)
   ];
   if (!opening) keys.reverse().forEach(f => { if (f.offset) f.offset = +(1 - f.offset).toFixed(2); });
   return box.animate(keys, {
@@ -83,15 +79,14 @@ function popGenie(box, from, opening) {
 /* ----- 팝업 열기 · 닫기 ----- */
 function openMission(from) {
   updateMissionCount();
-  missionStart.textContent = DiaryStore.missionSeen() ? '계속 채우러 가기' : '일기 채우러 가기';
-  mission.querySelector('.ms-label').textContent = 'MISSION';
   mission.classList.toggle('genie', !!from);
   mission.classList.add('open');
   setHidden(mission, false);
+  const focusStart = () => missionStart.focus({ preventScroll: true });   // Enter · Space 로 바로 시작
   if (from) {
     const anim = popGenie(missionFrame, from, true);
-    anim.finished.then(() => anim.cancel());              // 끝나면 잘라 두었던 그림자까지 원래대로
-  }
+    anim.finished.then(() => { anim.cancel(); focusStart(); });   // 끝나면 잘라 두었던 그림자까지 원래대로
+  } else setTimeout(focusStart, 60);
 }
 function closeMission() {
   mission.classList.remove('open');
@@ -152,7 +147,6 @@ let picked = false;
 async function pickUpDiary() {
   if (picked) return;
   picked = true;
-  if (typeof paperSound === 'function') paperSound(0.5);
   await flipMiniBook(true);                                // 작은 책이 펼쳐지고
   setTimeout(() => openMission(dropDiary.querySelector('.dd-body')), 200);   // 그 위로 미션 팝업이 빠져나옴
 }
@@ -162,16 +156,13 @@ let accepting = false;
 async function acceptMission() {
   if (accepting || !mission.classList.contains('open')) return;
   accepting = true;
-  const first = !DiaryStore.missionSeen();
   DiaryStore.setMissionSeen();
-  if (typeof paperSound === 'function') paperSound(0.6);
-  if (dropDiary && dropDiary.isConnected) {                // 팝업이 작은 책 속으로 다시 쏙
+  if (dropDiary?.isConnected) {                // 팝업이 작은 책 속으로 다시 쏙
     mission.classList.add('closing');
     await popGenie(missionFrame, dropDiary.querySelector('.dd-body'), false).finished;
   }
   closeMission();
   accepting = false;
-  if (!first) return;
   await flyHome();                                         // 책이 덮이고 아이콘으로 날아간 다음에
   if (location.hash && location.hash !== '#start') location.hash = 'start';   // 처음엔 시작화면으로
   document.dispatchEvent(new Event('mission:accepted'));   // 로딩 화면이 걷히며 시작화면 등장
@@ -179,14 +170,9 @@ async function acceptMission() {
 }
 missionStart.addEventListener('click', acceptMission);
 
-/* 미션을 시작한 뒤에는 바깥 클릭 · Esc 로도 닫기, Enter 는 시작 */
-mission.addEventListener('click', e => {
-  if (e.target === mission && DiaryStore.missionSeen() && !accepting) closeMission();
-});
+/* 팝업이 떠 있으면 Enter 로도 시작 (팝업은 처음 한 번만 떠서, 닫지 않고 꼭 시작해야 함) */
 document.addEventListener('keydown', e => {
-  if (!mission.classList.contains('open')) return;
-  if (e.key === 'Enter') { e.preventDefault(); acceptMission(); }
-  if (e.key === 'Escape' && DiaryStore.missionSeen() && !accepting) closeMission();
+  if (mission.classList.contains('open') && e.key === 'Enter') { e.preventDefault(); acceptMission(); }
 });
 
 /* ----- 처음 접속: 미션을 시작한 적 없으면 바닥의 다이어리를 눌러야 팝업, 있으면 아이콘만
@@ -195,7 +181,7 @@ function startMission() {
   updateMissionCount();
   if (DiaryStore.missionSeen()) {
     missionBtn.classList.add('show');
-    if (dropDiary) dropDiary.remove();
+    dropDiary?.remove();
   } else if (dropDiary) {
     dropDiary.addEventListener('click', pickUpDiary);
   } else {

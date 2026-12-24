@@ -3,11 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>나의 하루</title>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"
-    />
+    <title>SITTING MAN : THE WAY I SIT</title>
+    <meta name="description" content="8일 동안 15분마다 기록한 나의 앉는 자세를 졸라맨의 하루로 옮긴 인터랙티브 웹 게임" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f5c518'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Color+Emoji&display=swap" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="panels.css" />
     <link rel="stylesheet" href="home.css" />
@@ -23,6 +24,7 @@
     <link rel="stylesheet" href="ending.css" />
     <link rel="stylesheet" href="bgm.css" />
     <link rel="stylesheet" href="loader.css" />
+    <link rel="stylesheet" href="mobile.css" />
   </head>
   <body>
     <!-- 게임 창 (16:9) -->
@@ -37,22 +39,20 @@
 
         <a href="#home" class="building house">
           <img src="images/home.png" alt="집" />
-          <span class="tag"><small>HOME</small><b>과제 하러 가기</b></span>
+          <span class="tag">과제 하러 가기</span>
         </a>
         <a href="#school" class="building school">
           <img src="images/school.png" alt="학교" />
-          <span class="tag"><small>SCHOOL</small><b>수업 들으러 가기</b></span>
+          <span class="tag">수업 들으러 가기</span>
         </a>
 
         <img class="man" src="images/man.png" alt="사람" />
         <div id="manSay" class="man-say is-idle"></div>
 
         <div class="start-title">
-          <img class="top-title" src="images/title.png" alt="오늘도 착석중" />
+          <img class="top-title" src="images/title.png" alt="SITTING MAN" />
           <p class="st-label">SITTING DIARY – THE WAY I SIT</p>
-          <p class="st-guide">
-            <span class="st-arrow">▶</span> 집 또는 학교를 선택하세요
-          </p>
+          <p class="st-guide">집 또는 학교를 선택하세요</p>
         </div>
       </section>
 
@@ -61,11 +61,7 @@
         <img class="bg" src="images/myroom.png" alt="집 안" />
 
         <!-- 고를 수 있는 흰 의자 (방 그림 1671×941 좌표) -->
-        <svg
-          class="room-layer"
-          viewBox="0 0 1671 941"
-          preserveAspectRatio="xMidYMid slice"
-        >
+        <svg class="room-layer" viewBox="0 0 1671 941" preserveAspectRatio="xMidYMid slice">
           <a href="#tasks" class="room-chair" aria-label="자리에 앉기">
             <image href="images/roomchair.png" width="1671" height="941" />
             <path
@@ -84,10 +80,7 @@
             <p class="dlg-name">나</p>
             <div class="dlg-body">
               <p class="dlg-line" data-text="‘피곤해..그치만 과제해야지..’"></p>
-              <p
-                class="dlg-line guide"
-                data-text="자리에 앉아 과제를 시작해주세요."
-              ></p>
+              <p class="dlg-line guide" data-text="자리에 앉아 과제를 시작해주세요."></p>
               <span class="dlg-next">▼</span>
             </div>
           </div>
@@ -105,30 +98,22 @@
           <button class="folder" type="button" data-task="1">
             <span class="tab">과제1</span>
             <span class="course">커뮤니케이션디자인기초</span>
-            <span class="time"
-              ><span>예상소요시간</span><span>1시간 15분 소요</span></span
-            >
+            <span class="time"><span>예상소요시간</span><span>1시간 15분 소요</span></span>
           </button>
           <button class="folder" type="button" data-task="2">
             <span class="tab">과제2</span>
             <span class="course">AR·VR서비스기획론</span>
-            <span class="time"
-              ><span>예상소요시간</span><span>1시간 15분 소요</span></span
-            >
+            <span class="time"><span>예상소요시간</span><span>1시간 15분 소요</span></span>
           </button>
           <button class="folder" type="button" data-task="3">
             <span class="tab">과제3</span>
             <span class="course">AR·VR프레이밍디자인</span>
-            <span class="time"
-              ><span>예상소요시간</span><span>1시간 30분 소요</span></span
-            >
+            <span class="time"><span>예상소요시간</span><span>1시간 30분 소요</span></span>
           </button>
           <button class="folder" type="button" data-task="4">
             <span class="tab">과제4</span>
             <span class="course">정보인터랙션디자인기초</span>
-            <span class="time"
-              ><span>예상소요시간</span><span>1시간 30분 소요</span></span
-            >
+            <span class="time"><span>예상소요시간</span><span>1시간 30분 소요</span></span>
           </button>
         </div>
 
@@ -138,30 +123,10 @@
       <section id="school" class="scene">
         <img class="bg" src="images/classroom.png" alt="강의실" />
 
-        <a
-          href="#seat"
-          class="chair chair1"
-          data-seat="1"
-          aria-label="끝나자마자 나갈 거라석"
-        ></a>
-        <a
-          href="#seat"
-          class="chair chair2"
-          data-seat="2"
-          aria-label="눈에 안 띄고 싶어석"
-        ></a>
-        <a
-          href="#seat"
-          class="chair chair3"
-          data-seat="3"
-          aria-label="자리 없어서 여기 앉았석"
-        ></a>
-        <a
-          href="#seat"
-          class="chair chair4"
-          data-seat="4"
-          aria-label="수업 열심히 듣자석"
-        ></a>
+        <a href="#seat" class="chair chair1" data-seat="1" aria-label="끝나자마자 나갈 거라석"></a>
+        <a href="#seat" class="chair chair2" data-seat="2" aria-label="눈에 안 띄고 싶어석"></a>
+        <a href="#seat" class="chair chair3" data-seat="3" aria-label="자리 없어서 여기 앉았석"></a>
+        <a href="#seat" class="chair chair4" data-seat="4" aria-label="수업 열심히 듣자석"></a>
 
         <div class="dialog">
           <div class="dlg-face">
@@ -171,10 +136,7 @@
             <p class="dlg-name">나</p>
             <div class="dlg-body">
               <p class="dlg-line" data-text="‘어디에 앉을까?’"></p>
-              <p
-                class="dlg-line guide"
-                data-text="착석할 강의실 자리를 선택해주세요."
-              ></p>
+              <p class="dlg-line guide" data-text="착석할 강의실 자리를 선택해주세요."></p>
               <span class="dlg-next">▼</span>
             </div>
           </div>
@@ -185,24 +147,13 @@
 
       <!-- 장면 4 : 자리에 앉은 뒤 (집·학교 공통, 내용은 script.js 가 채움) -->
       <section id="seat" class="scene">
-        <img
-          id="seatBg"
-          class="bg seat-bg"
-          src="images/classroom.png"
-          alt="자리"
-        />
+        <img id="seatBg" class="bg seat-bg" src="images/classroom.png" alt="자리" />
 
         <!-- 빛 효과: 방 어두워짐 · 스탠드 · 햇살 -->
         <div id="nightLayer" class="night-layer"></div>
         <div id="lampGlow" class="lamp-glow"></div>
 
-        <svg
-          id="sunRays"
-          class="sun-rays"
-          viewBox="0 0 1671 941"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-        >
+        <svg id="sunRays" class="sun-rays" viewBox="0 0 1671 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
             <filter id="sunSoft" x="-10%" y="-10%" width="120%" height="120%">
               <feGaussianBlur stdDeviation="9" />
@@ -215,11 +166,7 @@
             </filter>
             <linearGradient id="sunWinGrad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stop-color="rgb(255,246,205)" stop-opacity="1" />
-              <stop
-                offset="1"
-                stop-color="rgb(255,246,205)"
-                stop-opacity="0.55"
-              />
+              <stop offset="1" stop-color="rgb(255,246,205)" stop-opacity="0.55" />
             </linearGradient>
             <clipPath id="sunWinClip">
               <rect x="806" y="278" width="134" height="170" />
@@ -227,25 +174,11 @@
               <rect x="1308" y="203" width="320" height="266" />
             </clipPath>
             <filter id="sunLeaf">
-              <feColorMatrix
-                type="matrix"
-                values="
-        1.00 0.34 -0.14 0 0.04
-        0    1.06  0    0 0.03
-        0    0     0.90 0 0
-        0    0     0    1 0"
-              />
+              <feColorMatrix type="matrix" values="1 0.34 -0.14 0 0.04  0 1.06 0 0 0.03  0 0 0.9 0 0  0 0 0 1 0" />
             </filter>
           </defs>
-          <g class="sun-window">
-            <image
-              class="leaf"
-              href="images/classroom.png"
-              width="1671"
-              height="941"
-              clip-path="url(#sunWinClip)"
-              filter="url(#sunLeaf)"
-            />
+          <g>
+            <image class="leaf" href="images/classroom.png" width="1671" height="941" clip-path="url(#sunWinClip)" filter="url(#sunLeaf)" />
             <g class="haze">
               <rect x="806" y="278" width="134" height="170" />
               <rect x="1008" y="246" width="198" height="208" />
@@ -294,16 +227,11 @@
 
         <!-- 왼쪽: 자세 변화 GIF -->
         <div class="gif-box glass">
-          <img id="seatGif" src="images/gif/seat1.gif" alt="전체 자세 변화" />
+          <img id="seatGif" alt="전체 자세 변화" />
         </div>
 
         <!-- 가운데: 지금 시간의 자세 + 말풍선 -->
-        <img
-          id="pose"
-          class="pose"
-          src="images/pose/seat1/frame_00.png"
-          alt="앉은 자세"
-        />
+        <img id="pose" class="pose" src="images/pose/seat1/frame_00.png" alt="앉은 자세" />
         <div id="thought" class="thought"></div>
         <div id="profSay" class="prof-say">
           <span class="prof-name">교수님</span><span id="profText"></span>
@@ -337,10 +265,7 @@
             <h3>HAIR DISARRAY <small>머리카락의 흐트러짐 정도</small></h3>
             <div class="card">
               <div class="set cols5">
-                <img
-                  src="images/legend/hair.png"
-                  alt="머리카락 흐트러짐 단계"
-                />
+                <img src="images/legend/hair.png" alt="머리카락 흐트러짐 단계" />
                 <div class="labels">
                   <span class="b">Neat · 정돈됨</span><span></span><span></span
                   ><span></span><span class="b">Messy · 흐트러짐</span>
@@ -364,12 +289,7 @@
             <section class="legend">
               <h3>CHAIR TYPE <small>의자 형태</small></h3>
               <div class="card">
-                <img
-                  id="chairImg"
-                  class="chair-img"
-                  src="images/legend/chair.png"
-                  alt="의자 형태"
-                />
+                <img id="chairImg" class="chair-img" src="images/legend/chair.png" alt="의자 형태" />
               </div>
             </section>
           </div>
@@ -387,9 +307,7 @@
               </div>
             </section>
             <section class="legend">
-              <h3>
-                LEG SWELLING <small>시간 경과에 따른 다리 부종 정도</small>
-              </h3>
+              <h3>LEG SWELLING <small>시간 경과에 따른 다리 부종 정도</small></h3>
               <div class="card">
                 <div class="set rows3">
                   <img src="images/legend/leg_swell.png" alt="다리 부종 단계" />
@@ -405,7 +323,7 @@
         <!-- 아래쪽 시간 조절 바 (프리셋 목록 · 눈금은 script.js 가 채움) -->
         <div class="timebar">
           <div class="clock">
-            <span id="clockTime"></span><small id="clockAmPm"></small>
+            <span id="clockTime"></span>
             <em id="clockNote"></em>
           </div>
 
@@ -418,39 +336,20 @@
 
           <div class="slider-wrap">
             <label for="timeSlider">TIME</label>
-            <input
-              id="timeSlider"
-              type="range"
-              min="0"
-              max="90"
-              step="1"
-              value="0"
-            />
+            <input id="timeSlider" type="range" min="0" max="90" value="0" />
             <div class="ticks"></div>
           </div>
         </div>
 
         <!-- 하단 아이콘 (왼쪽: GIF 상자 / 오른쪽: 보고서 상자) -->
-        <button
-          id="dockGif"
-          class="dock-btn dock-gif glass"
-          type="button"
-          aria-label="자세 변화 영상 보기"
-        >
+        <button id="dockGif" class="dock-btn dock-gif glass" type="button" aria-label="자세 변화 영상 보기">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="2.5" y="4" width="19" height="16" rx="2" />
-            <path
-              d="M6.5 4v16M17.5 4v16M2.5 8h4M2.5 12h4M2.5 16h4M17.5 8h4M17.5 12h4M17.5 16h4"
-            />
+            <path d="M6.5 4v16M17.5 4v16M2.5 8h4M2.5 12h4M2.5 16h4M17.5 8h4M17.5 12h4M17.5 16h4" />
             <path class="solid" d="M10.2 9.2v5.6l4.6-2.8z" />
           </svg>
         </button>
-        <button
-          id="dockInfo"
-          class="dock-btn dock-info glass"
-          type="button"
-          aria-label="관찰 보고서 보기"
-        >
+        <button id="dockInfo" class="dock-btn dock-info glass" type="button" aria-label="관찰 보고서 보기">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="5" y="4" width="14" height="17.5" rx="2" />
             <rect x="9" y="2.5" width="6" height="3" rx="1" />
@@ -464,12 +363,7 @@
       </section>
 
       <!-- 오른쪽 위: 미션 아이콘 (어느 화면에서든 진행도 확인) -->
-      <button
-        id="missionBtn"
-        class="ms-btn"
-        type="button"
-        aria-label="미션 보기"
-      >
+      <button id="missionBtn" class="ms-btn" type="button" aria-label="미션 보기">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="5" y="2.5" width="14" height="19" rx="1.5" />
           <path d="M5 17.5h14" />
@@ -483,13 +377,8 @@
       <div id="mission" class="mission" aria-hidden="true">
         <div class="ms-frame" role="dialog" aria-label="미션">
           <span class="ms-label">MISSION</span>
-          <div class="ms-panel">
-            <h2>
-              <span class="ms-spark">✦</span>앗, 일기장이 텅 비었다!<span
-                class="ms-spark"
-                >✦</span
-              >
-            </h2>
+          <div>
+            <h2><span class="ms-spark">✦</span>앗, 일기장이 텅 비었다!<span class="ms-spark">✦</span></h2>
             <p class="ms-desc">흩어진 <b>일기 조각 8장</b>을 모아 주세요</p>
 
             <div class="ms-goals">
@@ -501,9 +390,7 @@
               </p>
               <p class="ms-goal">
                 <svg viewBox="0 0 24 24">
-                  <path
-                    d="M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v5"
-                  />
+                  <path d="M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v5" />
                 </svg>
                 <span>학교</span><b id="missionSchool">0/4</b>
               </p>
@@ -527,81 +414,42 @@
         <img class="ld-gif" data-src="images/loading.gif" alt="" />
 
         <div class="ld-bar">
-          <span id="ldClock" class="ld-clock">09:00</span>
-          <div class="ld-track"><span id="ldFill" class="ld-fill"></span></div>
-          <span id="ldPct" class="ld-pct">0%</span>
+          <div class="ld-track" role="progressbar" aria-label="불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ldFill" class="ld-fill"></span></div>
         </div>
-        <p id="ldTip" class="ld-tip">의자 닦는 중…</p>
+        <p id="ldTip" class="ld-tip" aria-live="polite">의자 닦는 중…</p>
       </div>
 
       <!-- 로딩이 끝나면 하늘에서 떨어져 바닥에 놓이는 다이어리 (누르면 미션 팝업) -->
-      <button
-        id="dropDiary"
-        class="drop-diary"
-        type="button"
-        aria-label="다이어리 열기"
-      >
+      <button id="dropDiary" class="drop-diary" type="button" aria-label="다이어리 열기">
         <span class="dd-shadow"></span>
         <span class="dd-body">
           <svg viewBox="0 0 135 120" aria-hidden="true">
-            <path
-              d="M121 23l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM11 79l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"
-              fill="#ffe27a"
-            />
+            <path d="M121 23l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM11 79l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe27a" />
             <g transform="rotate(-9 67 62)">
-              <rect
-                x="37"
-                y="16"
-                width="78"
-                height="100"
-                rx="4"
-                fill="#cfcbc0"
-              />
-              <rect
-                x="31"
-                y="10"
-                width="78"
-                height="100"
-                rx="4"
-                fill="#a8895f"
-              />
-              <rect
-                x="34"
-                y="12"
-                width="73"
-                height="93"
-                rx="2"
-                fill="#d6bd95"
-              />
+              <rect x="37" y="16" width="78" height="100" rx="4" fill="#cfcbc0" />
+              <rect x="31" y="10" width="78" height="100" rx="4" fill="#a8895f" />
+              <rect x="34" y="12" width="73" height="93" rx="2" fill="#d6bd95" />
               <rect x="37" y="104" width="70" height="3" fill="#f3ead6" />
-              <rect
-                x="50"
-                y="28"
-                width="44"
-                height="34"
-                rx="1"
-                fill="#f6f0e0"
-              />
-              <g
-                font-family="sans-serif"
-                font-weight="700"
-                fill="#5a6474"
-                text-anchor="middle"
-              >
+              <rect x="50" y="28" width="44" height="34" rx="1" fill="#f6f0e0" />
+              <g font-family="sans-serif" font-weight="700" fill="#5a6474" text-anchor="middle">
                 <text x="72" y="42" font-size="8.5">MY SITTING</text>
                 <text x="72" y="54" font-size="10.5">DIARY</text>
               </g>
-              <path
-                d="M25 22h11M25 31h11M25 40h11M25 49h11M25 58h11M25 67h11M25 76h11M25 85h11M25 94h11"
-                stroke="#474747"
-                stroke-width="4"
-                stroke-linecap="round"
-              />
+              <path d="M25 22h11M25 31h11M25 40h11M25 49h11M25 58h11M25 67h11M25 76h11M25 85h11M25 94h11" stroke="#474747" stroke-width="4" stroke-linecap="round" />
             </g>
           </svg>
         </span>
         <span class="dd-hint">떨어진 일기장 줍기</span>
       </button>
+    </div>
+
+    <!-- 폰을 세로로 들었을 때만 보이는 안내 (mobile.css) -->
+    <div class="rotate-hint" role="alert">
+      <div class="rotate-card">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="20" height="36" rx="4" /><path d="M26 38h12" /></svg>
+        <b>가로로 돌려 주세요</b>
+        <p>SITTING MAN 은 가로 화면에서<br />가장 보기 좋아요</p>
+      </div>
     </div>
 
     <script src="diary-data.js"></script>
@@ -612,5 +460,6 @@
     <script src="ending.js"></script>
     <script src="bgm.js"></script>
     <script src="loader.js"></script>
+    <script src="mobile.js"></script>
   </body>
 </html>

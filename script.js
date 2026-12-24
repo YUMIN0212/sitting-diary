@@ -264,7 +264,8 @@ let totalMin = 90;    // 전체 시간
 let startMin = 0;     // 시계 시작 시각 (자정부터 몇 분)
 let darkRange = null; // 과제의 방 어둡기 [시작, 끝] (강의실은 없음)
 let sunRange = null;  // 강의실 햇살 세기 [시작, 끝]
-let thoughts = [];    // 말풍선 목록
+let mine = [];        // '나' 말풍선 목록
+let prof = [];        // 교수님 말풍선 목록
 let thoughtIdx = -1;  // 지금 보이는 '나' 말풍선 번호
 let profIdx = -1;     // 지금 보이는 교수님 말풍선 번호
 
@@ -301,7 +302,8 @@ function loadSeat(n, list = SEATS) {
 
   darkRange = dark;
   sunRange = sun;
-  thoughts = th;
+  mine = th.filter(t => t.who !== 'prof');
+  prof = th.filter(t => t.who === 'prof');
   thoughtIdx = profIdx = -1;
   thought.className = 'thought';
   profSay.className = 'prof-say';
@@ -318,12 +320,12 @@ function loadSeat(n, list = SEATS) {
   seatGif.src = gif;
 
   // 보고서 그림 (집은 _home 버전)
-  const sfx = isClass ? '' : '_home';
+  const suffix = isClass ? '' : '_home';
   $('chairImg').src = chair;
   [['머리카락 흐트러짐 단계', 'hair'], ['엉덩이 통증 단계', 'pain'],
    ['다리 떨림 단계', 'leg_move'],     ['다리 부종 단계', 'leg_swell']]
     .forEach(([alt, file]) => {
-      document.querySelector(`.info img[alt="${alt}"]`).src = `images/legend/${file}${sfx}.png`;
+      document.querySelector(`.info img[alt="${alt}"]`).src = `images/legend/${file}${suffix}.png`;
     });
 
   // 보고서 글자
@@ -388,7 +390,7 @@ function showTime(min) {
     nightLayer.style.backgroundColor = `rgb(${sky.tint.join(', ')})`;
     nightLayer.style.opacity = sky.dark;
     lampGlow.style.opacity = 0;
-    seatBg.style.filter = `blur(8px) brightness(${sky.bright}) saturate(${sky.sat})`;
+    seatBg.style.filter = `blur(var(--seat-blur)) brightness(${sky.bright}) saturate(${sky.sat})`;
 
     const raw = sunRange ? sunRange[0] + (sunRange[1] - sunRange[0]) * w : 0;
     const v = raw < 0.25 ? 0 : raw < 0.5 ? 0.25 : raw < 0.75 ? 0.75 : 1;
@@ -410,8 +412,6 @@ function showTime(min) {
   clockNote.textContent = now === 0 ? `${word} 시작 시간` : now === totalMin ? `${word} 끝나는 시간` : '';
 
   // '나' 말풍선: 지금까지 나온 것 중 마지막 (왼쪽·오른쪽 번갈아)
-  const mine = thoughts.filter(t => t.who !== 'prof');
-  const prof = thoughts.filter(t => t.who === 'prof');
   const idx = mine.findLastIndex(t => now >= t.at);
   if (idx !== thoughtIdx) {
     thoughtIdx = idx;
@@ -467,14 +467,19 @@ function goTo(target) {
   anim = requestAnimationFrame(step);
 }
 
-function closePreset() {
-  presetList.classList.remove('open');
-  presetBtn.classList.remove('open');
+function setPreset(open) {
+  presetList.classList.toggle('open', open);
+  presetBtn.classList.toggle('open', open);
+  presetBtn.setAttribute('aria-expanded', open);         // 화면 낭독기: 목록이 열렸는지
 }
+const closePreset = () => setPreset(false);
+presetBtn.setAttribute('aria-controls', 'presetList');
+setPreset(false);
 presetBtn.addEventListener('click', e => {
   e.stopPropagation();
-  presetList.classList.toggle('open');
-  presetBtn.classList.toggle('open');
+  const open = !presetList.classList.contains('open');
+  setPreset(open);
+  if (open) setTimeout(() => presetList.querySelector('button.active, button')?.focus({ preventScroll: true }), 60);   // 키보드로 바로 고르게
 });
 presetList.addEventListener('click', e => {
   const btn = e.target.closest('button');
@@ -483,6 +488,12 @@ presetList.addEventListener('click', e => {
   closePreset();
 });
 document.addEventListener('click', closePreset);   // 바깥을 누르면 닫기
+document.addEventListener('keydown', e => {          // Esc 로도 닫기
+  if (e.key === 'Escape' && presetList.classList.contains('open')) {
+    closePreset();
+    presetBtn.focus({ preventScroll: true });
+  }
+});
 
 /* 학교: 의자 고르기 */
 document.querySelectorAll('.chair').forEach(chair =>
@@ -529,13 +540,16 @@ if (lastSpot && lastSpot.n) {
 
 /* =========================================================
    대화창: 장면이 열리면 대사를 한 글자씩
+   (움직임 줄이기를 켠 사용자에게는 한 번에)
    ========================================================= */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let typingTimer = null;
 function playDialog() {
   clearTimeout(typingTimer);
   const scene = document.querySelector('.scene:target');
   if (!scene) return;
   const lines = scene.querySelectorAll('.dlg-line');
+  if (reduceMotion.matches) return lines.forEach(l => (l.textContent = l.dataset.text));
   lines.forEach(l => (l.textContent = ''));
   let li = 0, ci = 0;
   function type() {
@@ -659,6 +673,7 @@ async function togglePanel(box, btn, tv) {
   box.dataset.busy = '1';
   const opening = !box.classList.contains('open');
   btn.classList.toggle('active', opening);
+  btn.setAttribute('aria-expanded', opening);             // 화면 낭독기: 상자가 열렸는지
   if (opening) box.classList.add('open');
 
   if (tv) await tvBox(box, btn, opening);     // 왼쪽: TV 효과
@@ -668,6 +683,7 @@ async function togglePanel(box, btn, tv) {
   delete box.dataset.busy;
 }
 
+[dockGif, dockInfo].forEach(b => b.setAttribute('aria-expanded', 'false'));
 dockGif.addEventListener('click',  () => togglePanel(gifBox, dockGif, true));
 dockInfo.addEventListener('click', () => togglePanel(infoBox, dockInfo, false));
 
@@ -706,9 +722,13 @@ function showSay(text, side) {               // 문구 · 방향 바꾸고 몽�
   manSay.classList.add('pop');
 }
 
-document.querySelector('.building.house').addEventListener('mouseenter',
-  () => showSay(pickSay(MAN_SAY.house), 'to-house'));
-document.querySelector('.building.school').addEventListener('mouseenter',
-  () => showSay(pickSay(MAN_SAY.school), 'to-school'));
-document.querySelectorAll('.building').forEach(b =>
-  b.addEventListener('mouseleave', () => { manSay.className = 'man-say is-idle'; }));
+/* 마우스를 올리거나 키보드(Tab)로 고르면 말풍선, 벗어나면 숨김 */
+[['house', 'to-house'], ['school', 'to-school']].forEach(([key, side]) => {
+  const b = document.querySelector(`.building.${key}`);
+  const say = () => showSay(pickSay(MAN_SAY[key]), side);
+  const hide = () => { manSay.className = 'man-say is-idle'; };
+  b.addEventListener('mouseenter', say);
+  b.addEventListener('focus', say);
+  b.addEventListener('mouseleave', hide);
+  b.addEventListener('blur', hide);
+});
